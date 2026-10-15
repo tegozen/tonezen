@@ -1,5 +1,10 @@
 # 900 — Development log
 
+- 2026-10-15: Made Android cached startup local-first, keyed bootstrap by loaded session owner, and bounded
+  empty-cache splash waiting independently of HTTP. Unified catalog refresh, exposed cached music before
+  background file reconciliation, and preserved pending progress across late replies and account changes.
+  Builds, lint, tests, and device/runtime verification were not run, as requested.
+
 - 2026-09-06: Added pull-to-refresh on the Android “Новые книги” page for explicit event synchronization.
 
 - 2026-09-06: Added authenticated book-watch job status and Android bounded-backoff polling so a check

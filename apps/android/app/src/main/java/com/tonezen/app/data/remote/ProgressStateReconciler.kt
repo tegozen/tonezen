@@ -9,28 +9,38 @@ import com.tonezen.app.data.remote.progress.ProgressCasConflictException
 import com.tonezen.app.data.remote.progress.ProgressRemoteApi
 import com.tonezen.app.domain.model.AudiobookProgress
 import com.tonezen.app.domain.progress.ProgressMerger
+import com.tonezen.app.domain.progress.mergePulledAudiobookProgress
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 @Singleton
 internal class ProgressStateReconciler @Inject constructor(
     private val progressRemoteApi: ProgressRemoteApi,
     private val progressRepository: ProgressRepository,
 ) {
+    private val mutationLock = Mutex()
     private val mutableUpdates = MutableSharedFlow<AudiobookProgress>(extraBufferCapacity = 8)
     val updates: SharedFlow<AudiobookProgress> = mutableUpdates.asSharedFlow()
 
     private val mutableLastSyncAtEpochMs = MutableStateFlow<Long?>(null)
     val lastSyncAtEpochMs: StateFlow<Long?> = mutableLastSyncAtEpochMs.asStateFlow()
 
-    suspend fun saveLocal(progress: AudiobookProgress, pendingSync: Boolean): AudiobookProgressEntity? {
-        val userId = progressRepository.activeUserId ?: return null
+    suspend fun saveLocal(
+        progress: AudiobookProgress,
+        pendingSync: Boolean,
+    ): AudiobookProgressEntity? = mutationLock.withLock {
+        val userId = progressRepository.activeUserId ?: return@withLock null
         val existing = progressRepository.getProgressEntity(progress.bookId)
         val alignedRevision = ProgressMerger.alignedClientRevision(
             playHeadRevision = existing?.revision ?: progress.revision,
@@ -55,24 +65,24 @@ internal class ProgressStateReconciler @Inject constructor(
         }
         val entity = withServerSnapshot.copy(conflictChoiceKey = nextChoiceKey).toEntity(userId, pendingSync)
         persistAndEmit(entity)
-        return entity
+        entity
     }
 
-    suspend fun chooseLocal(bookId: String): ProgressLocalChoice? {
-        val local = progressRepository.getProgressEntity(bookId) ?: return null
+    suspend fun chooseLocal(bookId: String): ProgressLocalChoice? = mutationLock.withLock {
+        val local = progressRepository.getProgressEntity(bookId) ?: return@withLock null
         val snapshot = ProgressMerger.getServerSnapshot(local.toDomain())
-            ?: return ProgressLocalChoice(local, shouldPush = false)
+            ?: return@withLock ProgressLocalChoice(local, shouldPush = false)
         val updated = local.copy(
             conflictChoiceKey = ProgressMerger.conflictChoiceKey(local.toDomain(), snapshot),
             pendingSync = true,
         )
         persistAndEmit(updated)
-        return ProgressLocalChoice(updated, shouldPush = true)
+        ProgressLocalChoice(updated, shouldPush = true)
     }
 
-    suspend fun chooseServer(bookId: String): AudiobookProgress? {
-        val local = progressRepository.getProgressEntity(bookId) ?: return null
-        val snapshot = ProgressMerger.getServerSnapshot(local.toDomain()) ?: return local.toDomain()
+    suspend fun chooseServer(bookId: String): AudiobookProgress? = mutationLock.withLock {
+        val local = progressRepository.getProgressEntity(bookId) ?: return@withLock null
+        val snapshot = ProgressMerger.getServerSnapshot(local.toDomain()) ?: return@withLock local.toDomain()
         val applied = local.copy(
             trackId = snapshot.trackId,
             positionMs = snapshot.positionMs,
@@ -84,93 +94,94 @@ internal class ProgressStateReconciler @Inject constructor(
             conflictChoiceKey = ProgressMerger.conflictChoiceKey(local.toDomain(), snapshot),
         )
         persistAndEmit(applied)
-        return applied.toDomain()
+        applied.toDomain()
     }
 
     suspend fun push(accessToken: String, entity: AudiobookProgressEntity) {
+        if (progressRepository.activeUserId != entity.userId) return
         val repaired = repairStuckRevision(entity)
+        if (repaired.userId != entity.userId || progressRepository.activeUserId != entity.userId) return
         if (!ProgressMerger.canAutoFlush(repaired.toDomain())) return
         try {
             pushOnce(accessToken, repaired)
         } catch (conflict: ProgressCasConflictException) {
+            if (progressRepository.activeUserId != entity.userId) return
             val remote = conflict.remote ?: return
             applyRemote(remote.toProgressEntity(repaired.userId))
-            retryAfterConflict(accessToken, repaired.bookId)
+            retryAfterConflict(accessToken, repaired.bookId, repaired.userId)
         }
     }
 
-    suspend fun applyRemote(remoteEntity: AudiobookProgressEntity, preferRemote: Boolean = false) {
+    suspend fun applyRemote(remoteEntity: AudiobookProgressEntity, preferRemote: Boolean = false) = mutationLock.withLock {
+        applyRemoteLocked(remoteEntity, preferRemote)
+    }
+
+    private suspend fun applyRemoteLocked(remoteEntity: AudiobookProgressEntity, preferRemote: Boolean = false) {
+        if (progressRepository.activeUserId != remoteEntity.userId) return
         val local = progressRepository.getProgressEntity(remoteEntity.bookId)
-        if (preferRemote || local == null) {
-            persistAndEmit(remoteEntity.copy(pendingSync = false, conflictChoiceKey = null))
-            return
-        }
-
-        val previousSnapshot = ProgressMerger.getServerSnapshot(local.toDomain())
-        val snapshotChanged = previousSnapshot == null ||
-            previousSnapshot.trackId != remoteEntity.trackId ||
-            previousSnapshot.positionMs != remoteEntity.positionMs ||
-            previousSnapshot.revision != remoteEntity.revision
-        val pending = local.copy(
-            serverTrackId = remoteEntity.trackId,
-            serverPositionMs = remoteEntity.positionMs,
-            serverRevision = remoteEntity.revision,
-            revision = when {
-                !local.pendingSync -> remoteEntity.revision
-                local.revision <= 0L -> local.serverRevision ?: remoteEntity.revision
-                else -> local.revision
-            },
-            conflictChoiceKey = if (snapshotChanged) null else local.conflictChoiceKey,
+        val merged = mergePulledAudiobookProgress(
+            local = local?.toDomain(),
+            remote = remoteEntity.toDomain(),
+            pendingSync = local?.pendingSync == true,
+            preferRemote = preferRemote,
         )
-        val applied = when {
-            local.pendingSync && ProgressMerger.hasConflict(
-                pending.toDomain(),
-                ProgressMerger.getServerSnapshot(pending.toDomain()),
-            ) -> pending.copy(pendingSync = true)
-            !local.pendingSync -> remoteEntity.copy(
-                pendingSync = false,
-                conflictChoiceKey = if (snapshotChanged) null else local.conflictChoiceKey,
-            )
-            else -> pending.copy(pendingSync = true)
-        }
-        persistAndEmit(applied)
+        persistAndEmit(merged.progress.toEntity(remoteEntity.userId, merged.pendingSync))
     }
 
-    suspend fun repairStuckRevision(entity: AudiobookProgressEntity): AudiobookProgressEntity {
-        val aligned = ProgressMerger.alignedClientRevision(entity.revision, entity.serverRevision)
-        if (aligned == entity.revision) return entity
-        return entity.copy(revision = aligned).also { progressRepository.upsertProgressEntity(it) }
+    suspend fun repairStuckRevision(entity: AudiobookProgressEntity): AudiobookProgressEntity = mutationLock.withLock {
+        if (progressRepository.activeUserId != entity.userId) return@withLock entity
+        val latest = progressRepository.getProgressEntity(entity.bookId) ?: return@withLock entity
+        if (latest.userId != entity.userId) return@withLock entity
+        val aligned = ProgressMerger.alignedClientRevision(latest.revision, latest.serverRevision)
+        if (aligned == latest.revision) return@withLock latest
+        latest.copy(revision = aligned).also { persistAndEmit(it) }
     }
 
     fun markSynced() {
         mutableLastSyncAtEpochMs.value = System.currentTimeMillis()
     }
 
-    private suspend fun retryAfterConflict(accessToken: String, bookId: String) {
+    private suspend fun retryAfterConflict(accessToken: String, bookId: String, userId: String) {
+        if (progressRepository.activeUserId != userId) return
         val latest = progressRepository.getProgressEntity(bookId) ?: return
+        if (latest.userId != userId) return
         val repaired = repairStuckRevision(latest)
         if (!repaired.pendingSync || !ProgressMerger.canAutoFlush(repaired.toDomain())) return
         try {
             pushOnce(accessToken, repaired)
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             // Keep pending until a later flush.
         }
     }
 
     private suspend fun pushOnce(accessToken: String, entity: AudiobookProgressEntity) {
+        currentCoroutineContext().ensureActive()
+        if (progressRepository.activeUserId != entity.userId) return
         val serverEntity = progressRemoteApi.pushProgress(
             accessToken,
             entity.bookId,
             entity.toDomain(),
             entity.serverRevision ?: entity.revision,
         ).toProgressEntity(entity.userId)
-        persistAndEmit(serverEntity.copy(pendingSync = false))
-        markSynced()
+        mutationLock.withLock {
+            if (progressRepository.activeUserId != entity.userId) return@withLock
+            val latest = progressRepository.getProgressEntity(entity.bookId)
+            if (latest == entity) {
+                persistAndEmit(serverEntity.copy(pendingSync = false))
+            } else {
+                applyRemoteLocked(serverEntity)
+            }
+            markSynced()
+        }
     }
 
     private suspend fun persistAndEmit(entity: AudiobookProgressEntity) {
+        currentCoroutineContext().ensureActive()
+        if (progressRepository.activeUserId != entity.userId) return
         progressRepository.upsertProgressEntity(entity)
-        mutableUpdates.emit(entity.toDomain())
+        if (progressRepository.activeUserId == entity.userId) mutableUpdates.emit(entity.toDomain())
     }
 }
 

@@ -25,16 +25,19 @@ class RealtimeProgressClient(
     private val anonKey: String,
     private val httpClient: OkHttpClient = OkHttpClient(),
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
-    private val onProgressChange: suspend (ProgressRemoteApi.RemoteProgress) -> Unit,
+    private val onProgressChange: suspend (String, ProgressRemoteApi.RemoteProgress) -> Unit,
 ) {
     private var webSocket: WebSocket? = null
     private var heartbeatJob: Job? = null
     private var topic: String? = null
     private var onAuthError: (() -> Unit)? = null
     private val messageRef = PhoenixMessageRefCounter()
+    @Volatile private var generation = 0L
 
+    @Synchronized
     fun connect(userId: String, accessToken: String, onAuthError: () -> Unit = {}) {
         disconnect()
+        val expectedGeneration = generation
         this.onAuthError = onAuthError
         messageRef.reset()
         topic = "realtime:audiobook-progress-$userId"
@@ -48,18 +51,23 @@ class RealtimeProgressClient(
             request,
             object : WebSocketListener() {
                 override fun onOpen(webSocket: WebSocket, response: Response) {
+                    if (generation != expectedGeneration) return
                     sendJoin(webSocket, userId, accessToken)
                     startHeartbeat(webSocket)
                 }
 
                 override fun onMessage(webSocket: WebSocket, text: String) {
-                    scope.launch { handleMessage(text) }
+                    scope.launch {
+                        if (generation == expectedGeneration) handleMessage(text, userId)
+                    }
                 }
             },
         )
     }
 
+    @Synchronized
     fun disconnect() {
+        generation++
         heartbeatJob?.cancel()
         heartbeatJob = null
         webSocket?.close(1000, "bye")
@@ -121,7 +129,7 @@ class RealtimeProgressClient(
         scope.launch { handler() }
     }
 
-    private suspend fun handleMessage(text: String) {
+    private suspend fun handleMessage(text: String, userId: String) {
         when (phoenixMessageEvent(text)) {
             "phx_reply" -> {
                 val reason = phxReplyErrorReason(phoenixMessagePayload(text))
@@ -141,7 +149,7 @@ class RealtimeProgressClient(
                     updatedAt = record.getString("updated_at"),
                     revision = record.optLong("revision", 0L),
                 )
-                onProgressChange(progress)
+                onProgressChange(userId, progress)
             }
         }
     }

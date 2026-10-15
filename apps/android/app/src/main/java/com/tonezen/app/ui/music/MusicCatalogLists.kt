@@ -25,7 +25,7 @@ internal class MusicCatalogLists(
     ): Set<String> = withContext(Dispatchers.IO) {
         val ids = if (reconcileLocalPaths) {
             ctx.catalogRepository.reconcileLocalDownloadPaths()
-            ctx.catalogRepository.getDownloadedTrackIds()
+            ctx.catalogRepository.getDownloadedTrackIdsFromCatalog()
         } else {
             ctx.catalogRepository.getDownloadedTrackIdsFromCatalog()
         }.toMutableSet()

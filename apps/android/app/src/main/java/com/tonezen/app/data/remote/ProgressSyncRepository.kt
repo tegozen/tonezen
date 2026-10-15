@@ -12,9 +12,13 @@ import com.tonezen.app.domain.model.StoredSession
 import com.tonezen.app.domain.progress.ProgressMerger
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -31,6 +35,8 @@ class ProgressSyncRepository @Inject internal constructor(
     httpClient: OkHttpClient,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var syncJob: Job? = null
+    private var syncUserId: String? = null
     private val realtimeClient = RealtimeProgressClient(
         supabaseUrl = BuildConfig.BASE_URL,
         anonKey = BuildConfig.SUPABASE_ANON_KEY,
@@ -39,8 +45,8 @@ class ProgressSyncRepository @Inject internal constructor(
             .pingInterval(30, java.util.concurrent.TimeUnit.SECONDS)
             .build(),
         scope = scope,
-        onProgressChange = { row ->
-            val userId = progressRepository.activeUserId ?: return@RealtimeProgressClient
+        onProgressChange = { userId, row ->
+            if (!isCurrentUser(userId)) return@RealtimeProgressClient
             reconciler.applyRemote(row.toProgressEntity(userId))
         },
     )
@@ -66,24 +72,27 @@ class ProgressSyncRepository @Inject internal constructor(
         if (session != null) hydrationState.bindUser(session.userId)
     }
 
-    fun start(session: StoredSession) {
-        scope.launch {
-            val previous = binder.currentUserId
-            if (previous != null && previous != session.userId) {
-                progressRepository.deleteProgressForUser(previous)
-                hydrationState.clear()
-            }
-            bindUser(session)
+    fun start(session: StoredSession): Job {
+        syncJob?.takeIf { it.isActive && syncUserId == session.userId }?.let { return it }
+        syncJob?.cancel()
+        syncUserId = session.userId
+        return scope.launch {
+            if (!isCurrentUser(session.userId)) return@launch
             val refreshed = binder.ensureStarted(session) ?: return@launch
-            syncBestEffort(refreshed.accessToken)
-        }
+            ensureActive()
+            if (!isCurrentUser(session.userId)) return@launch
+            pullAll(refreshed.accessToken)
+            if (isCurrentUser(session.userId)) flushPending(refreshed.accessToken)
+        }.also { syncJob = it }
     }
 
     fun stop() {
-        val previous = progressRepository.activeUserId
+        syncJob?.cancel()
+        syncJob = null
+        syncUserId = null
         binder.stop()
         hydrationState.clear()
-        if (previous != null) scope.launch { progressRepository.deleteProgressForUser(previous) }
+        // User-scoped rows remain excluded from synchronization while their owner is unbound.
         progressRepository.activeUserId = null
     }
 
@@ -100,14 +109,21 @@ class ProgressSyncRepository @Inject internal constructor(
     suspend fun pullAll(accessToken: String): Boolean {
         if (!networkMonitor.isOnline()) return false
         val userId = progressRepository.activeUserId ?: return false
+        if (!isCurrentUser(userId)) return false
         val preferRemote = hydrationState.shouldPreferRemote && !hydrationState.isServerHydrated
         return try {
             progressRemoteApi.fetchProgress(accessToken).forEach { row ->
+                currentCoroutineContext().ensureActive()
+                if (!isCurrentUser(userId)) return false
                 reconciler.applyRemote(row.toProgressEntity(userId), preferRemote)
             }
+            currentCoroutineContext().ensureActive()
+            if (!isCurrentUser(userId)) return false
             hydrationState.markHydrated(userId)
             reconciler.markSynced()
             true
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             false
         }
@@ -139,21 +155,23 @@ class ProgressSyncRepository @Inject internal constructor(
 
     suspend fun flushPending(accessToken: String) {
         if (!hydrationState.isServerHydrated || !networkMonitor.isOnline()) return
+        val userId = progressRepository.activeUserId ?: return
         for (entity in progressRepository.getPendingProgress()) {
+            currentCoroutineContext().ensureActive()
+            if (!isCurrentUser(userId)) return
             val repaired = reconciler.repairStuckRevision(entity)
             if (!ProgressMerger.canAutoFlush(repaired.toDomain())) continue
             tryPush(accessToken, repaired)
         }
+        if (!isCurrentUser(userId)) return
         val hasFlushablePending = progressRepository.getPendingProgress().any {
             ProgressMerger.canAutoFlush(reconciler.repairStuckRevision(it).toDomain())
         }
         if (!hasFlushablePending) reconciler.markSynced()
     }
 
-    private suspend fun syncBestEffort(accessToken: String) {
-        pullAll(accessToken)
-        flushPending(accessToken)
-    }
+    private fun isCurrentUser(userId: String): Boolean =
+        progressRepository.activeUserId == userId && sessionRepository.loadSession()?.userId == userId
 
     private fun scheduleAuthRecovery() {
         binder.scheduleAuthRecovery()
@@ -162,6 +180,8 @@ class ProgressSyncRepository @Inject internal constructor(
     private suspend fun tryPush(accessToken: String, entity: AudiobookProgressEntity) {
         try {
             reconciler.push(accessToken, entity)
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             // Keep pending until a later flush.
         }

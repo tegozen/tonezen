@@ -9,7 +9,6 @@ import com.tonezen.app.data.remote.CatalogSyncRepository
 import com.tonezen.app.data.remote.ProgressSyncRepository
 import com.tonezen.app.data.remote.SessionRepository
 import com.tonezen.app.domain.model.ContentType
-import com.tonezen.app.domain.model.SessionState
 import com.tonezen.app.playback.DownloadQueueNotifier
 import com.tonezen.app.playback.PlaybackClient
 import com.tonezen.app.playback.PlaybackEvents
@@ -17,6 +16,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -37,7 +38,6 @@ internal class LibrarySessionObserver(
     private val downloadQueueNotifier: DownloadQueueNotifier,
     private val localLibraryNotifier: LocalLibraryNotifier,
 ) {
-    private var catalogOwnerKey: String? = null
     private var pendingCatalogReload = false
     private var lastLibrarySnapshotUiKey: LibrarySnapshotUiKey? = null
 
@@ -68,18 +68,7 @@ internal class LibrarySessionObserver(
             networkMonitor.online.collect { online ->
                 uiState.update { it.copy(isNetworkOnline = online) }
                 if (online && !wasOnline) {
-                    val sessionData = sessionRepository.loadSession()
-                    if (sessionData != null) {
-                        try {
-                            val refreshed = sessionRepository.refreshIfNeeded(sessionData)
-                            if (refreshed != null) {
-                                // Pull then flush — same as Desktop reconnect; never push before hydrate.
-                                progressSyncRepository.pullAll(refreshed.accessToken)
-                                progressSyncRepository.flushPending(refreshed.accessToken)
-                            }
-                        } catch (_: Exception) {
-                        }
-                    }
+                    catalogLoader.refreshOnlineSession()
                 }
                 wasOnline = online
             }
@@ -102,22 +91,14 @@ internal class LibrarySessionObserver(
             }
         }
         scope.launch {
-            sessionRepository.session.collectLatest { sessionData ->
-                val ownerKey = sessionData?.userId ?: "__anonymous__"
-                if (ownerKey != catalogOwnerKey) {
-                    catalogOwnerKey = ownerKey
-                    // Online login/reinstall: brief splash for bounded progress pull.
-                    // Offline: do not force splash — local downloads must open immediately.
-                    if (sessionData != null && networkMonitor.isOnline()) {
-                        uiState.update { it.copy(isBootstrapComplete = false) }
-                    }
-                    catalogLoader.loadLibrary(sessionData)
-                } else {
-                    catalogLoader.refreshSessionState(sessionData)
-                }
-                if (sessionRepository.resolveState(sessionData) != SessionState.UNAUTHENTICATED) {
-                    playbackClient.connect()
-                }
+            sessionRepository.loadedSession.collect { catalogLoader.refreshSessionState(it) }
+        }
+        scope.launch {
+            sessionRepository.loadedSession.map { it?.userId }.distinctUntilChanged().collectLatest { userId ->
+                pendingCatalogReload = false
+                val sessionData = sessionRepository.loadSession()?.takeIf { it.userId == userId }
+                catalogLoader.loadLibrary(sessionData)
+                if (sessionData != null && sessionRepository.loadSession()?.userId == userId) playbackClient.connect()
             }
         }
         scope.launch {

@@ -10,10 +10,13 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -29,10 +32,10 @@ class CatalogRemoteSyncRepository @Inject constructor(
     private val syncLock = Mutex()
     private var syncDeferred: Deferred<List<Book>>? = null
 
-    suspend fun syncFromRemote(accessToken: String?): List<Book> = coroutineScope {
+    suspend fun syncFromRemote(accessToken: String?, isCurrentOwner: () -> Boolean): List<Book> = coroutineScope {
         val deferred = syncLock.withLock {
             syncDeferred?.takeIf { it.isActive } ?: async(Dispatchers.IO) {
-                performSyncFromRemote(accessToken)
+                performSyncFromRemote(accessToken, isCurrentOwner)
             }.also { syncDeferred = it }
         }
         try {
@@ -46,9 +49,17 @@ class CatalogRemoteSyncRepository @Inject constructor(
         }
     }
 
-    private suspend fun performSyncFromRemote(accessToken: String?): List<Book> = withContext(Dispatchers.IO) {
+    private suspend fun performSyncFromRemote(
+        accessToken: String?,
+        isCurrentOwner: () -> Boolean,
+    ): List<Book> = withContext(Dispatchers.IO) {
+        suspend fun ensureOwner() {
+            currentCoroutineContext().ensureActive()
+            if (!isCurrentOwner()) throw CancellationException("Catalog owner changed")
+        }
         val remoteCycles = catalogRemoteApi.fetchCycles(accessToken)
         val remoteBooks = catalogRemoteApi.fetchBooks(accessToken)
+        ensureOwner()
         catalogDao.upsertBooks(
             remoteBooks.map { book ->
                 BookEntity(
@@ -62,6 +73,7 @@ class CatalogRemoteSyncRepository @Inject constructor(
                 )
             },
         )
+        ensureOwner()
         catalogDao.upsertCycles(
             remoteCycles.map { cycle ->
                 CycleEntity(
@@ -73,16 +85,20 @@ class CatalogRemoteSyncRepository @Inject constructor(
             },
         )
         val remoteCycleIds = remoteCycles.map { it.id }
+        ensureOwner()
         if (remoteCycleIds.isNotEmpty()) {
             catalogDao.deleteCyclesNotIn(remoteCycleIds)
         }
         val remoteTracks = catalogRemoteApi.fetchAllTracks(accessToken)
+        ensureOwner()
         upsertTracksPreservingLocalPaths(remoteTracks)
+        ensureOwner()
         val remoteTrackIds = remoteTracks.map { it.id }
         if (remoteTrackIds.isNotEmpty()) {
             catalogDao.deleteTracksNotIn(remoteTrackIds)
         }
         val remoteIds = remoteBooks.map { it.id }
+        ensureOwner()
         if (remoteIds.isNotEmpty()) {
             catalogDao.deleteTracksForBooksNotIn(remoteIds)
             catalogDao.deleteBooksNotIn(remoteIds)

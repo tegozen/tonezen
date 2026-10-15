@@ -13,13 +13,23 @@
   “Продолжить” text or a separate resume button; the row opens book detail.
   Each row has thin top/bottom separators within the existing vertical padding, without side borders
   or clipping, preserving content width.
-- Audiobook progress writes locally first and synchronizes using last-write-wins timestamps/revisions.
-  Cold start hydrates server state before unsafe pushes, reconnect/window-show triggers refresh, and
-  conflicts are surfaced rather than silently losing progress.
+- Audiobook progress writes locally first and synchronizes using server revisions/CAS. Android cached
+  cold starts show local metadata before network work and card calculations; empty-cache starts wait at
+  most four seconds for an independent background refresh/progress task. Session observation waits for
+  storage load and keys bootstrap by user ID, so token/profile updates cannot cancel initialization.
+- Hydration still gates unsafe pushes. Local edits, pull/Realtime reconciliation, and push acknowledgments
+  serialize mutations; pending listening made before a late pull/ack is preserved. Logout unbinds rather
+  than asynchronously deleting user-scoped rows, and late startup results are checked against their owner.
+  Reconnect/window-show refresh and existing conflict prompts remain in place.
 - Android supports nearby peer-to-peer audiobook progress exchange. Merge rules remain in pure domain
   code and must not mix music progress into server or peer synchronization.
 - Music provides shuffled looping playback, “My Wave”, lazy queues, offline filtering, per-track and bulk
   downloads, and local-only progress. Download/play identifiers must resolve to canonical catalog book IDs.
+- Android music publishes cached tracks before background file reconciliation. Startup and Realtime use
+  one catalog refresh entrypoint with completion/loading notifications; remote refresh never hides an
+  available local music list. The music feature no longer starts a separate full server catalog sync.
+- Cold-start changes have not been built, linted, tested, or checked on a device; large-cache, expired-token,
+  unreachable-server, first-login, account-switch, and listening-during-pull scenarios remain unverified.
 - Android playback uses Media3 service/session; desktop integrates OS media controls. Queue commands are
   gated by media type, and background service binding must not unnecessarily start foreground playback.
 - Android progress sync now keeps hydration persistence, local/remote reconciliation and Realtime lifecycle

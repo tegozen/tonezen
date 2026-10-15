@@ -76,8 +76,8 @@ class CatalogRepository @Inject constructor(
     suspend fun getAllCycles(booksById: Map<String, Book>? = null): List<Cycle> =
         cyclesRepository.getAllCycles(booksById)
 
-    suspend fun syncFromRemote(accessToken: String?): List<Book> =
-        remoteSyncRepository.syncFromRemote(accessToken)
+    suspend fun syncFromRemote(accessToken: String?, isCurrentOwner: () -> Boolean = { true }): List<Book> =
+        remoteSyncRepository.syncFromRemote(accessToken, isCurrentOwner)
 
     suspend fun markTrackDownloaded(bookId: String, trackId: String, localPath: String): Boolean =
         localPathsRepository.markTrackDownloaded(bookId, trackId, localPath)

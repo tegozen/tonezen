@@ -4,7 +4,9 @@ import com.tonezen.app.data.network.NetworkMonitor
 import com.tonezen.app.domain.model.StoredSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 internal class RealtimeSessionBinder(
@@ -17,10 +19,12 @@ internal class RealtimeSessionBinder(
     private var activeUserId: String? = null
     private var connectedAccessToken: String? = null
     private var recoveryJob: Job? = null
+    @Volatile private var generation = 0L
 
     val currentUserId: String? get() = activeUserId
 
     fun stop() {
+        generation++
         recoveryJob?.cancel()
         recoveryJob = null
         activeUserId = null
@@ -32,7 +36,12 @@ internal class RealtimeSessionBinder(
         session: StoredSession,
         onUserChanged: () -> Unit = {},
     ): StoredSession? {
+        val expectedGeneration = generation
         val refreshed = sessionRepository.refreshIfNeeded(session) ?: return null
+        currentCoroutineContext().ensureActive()
+        if (generation != expectedGeneration || refreshed.userId != session.userId ||
+            sessionRepository.loadSession()?.userId != session.userId
+        ) return null
         if (activeUserId != null && activeUserId != refreshed.userId) {
             stop()
             onUserChanged()
@@ -43,7 +52,10 @@ internal class RealtimeSessionBinder(
     }
 
     suspend fun ensureConnected(session: StoredSession) {
-        connectIfUsable(sessionRepository.refreshIfNeeded(session) ?: return)
+        val expectedGeneration = generation
+        val refreshed = sessionRepository.refreshIfNeeded(session) ?: return
+        currentCoroutineContext().ensureActive()
+        if (generation == expectedGeneration && refreshed.userId == session.userId) connectIfUsable(refreshed)
     }
 
     fun scheduleAuthRecovery() {
@@ -59,6 +71,7 @@ internal class RealtimeSessionBinder(
     }
 
     private fun connectIfUsable(session: StoredSession) {
+        if (sessionRepository.loadSession()?.userId != session.userId) return
         if (!sessionRepository.isAccessTokenUsable(session)) return
         if (connectedAccessToken == session.accessToken) return
         connectedAccessToken = session.accessToken

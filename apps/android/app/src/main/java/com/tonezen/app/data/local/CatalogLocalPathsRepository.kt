@@ -14,6 +14,7 @@ import kotlinx.coroutines.withContext
 class CatalogLocalPathsRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val catalogDao: CatalogDao,
+    private val localLibraryNotifier: LocalLibraryNotifier,
 ) {
     private val downloadedTrackIdsCacheLock = Mutex()
     private var downloadedTrackIdsCache: Set<String>? = null
@@ -91,6 +92,7 @@ class CatalogLocalPathsRepository @Inject constructor(
         if (updates.isNotEmpty()) {
             catalogDao.upsertTracks(updates)
             invalidateDownloadedTrackIdsCache()
+            localLibraryNotifier.notifyLocalLibraryChanged()
         }
     }
 

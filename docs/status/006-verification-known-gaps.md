@@ -1,8 +1,11 @@
 # 006 — Verification and known gaps
 
-Last status update: 2026-09-05.
+Last status update: 2026-10-15.
 
-- Current declared client version is 0.25.0 (Android code 46).
+- Current declared client version is 0.26.0 (Android code 47).
+- Android cold-start and music-cache changes are source-only. No build, lint, tests, or runtime/device
+  verification was requested or performed. Check expired-token cold launch, large downloaded libraries,
+  offline/unreachable server, empty-cache four-second fail-open, account changes, and late progress replies.
 - Android `assembleRelease` and native Windows `dist:win` passed for 0.25.0 using the restored production
   env. APK signature matches 0.24.0. Both installers and crash symbols were copied to landing downloads;
   tag `v0.25.0` was pushed and verified on origin. Device/UI verification and production upload were not run.

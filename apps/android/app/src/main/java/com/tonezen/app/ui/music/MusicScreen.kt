@@ -92,7 +92,7 @@ internal fun MusicScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            if (isLoadingCatalog) {
+            if (isLoadingCatalog && musicTrackList.isEmpty()) {
                 item { LibraryLoading() }
             } else if (!hasMusicBooks) {
                 item { EmptyLibrary(offline = offlineBanner) }

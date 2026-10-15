@@ -1,11 +1,12 @@
 # Tonezen — project status
 
-Last updated: 2026-09-05. Current client release: 0.25.0.
+Last updated: 2026-10-15. Current client release: 0.26.0.
 
 Tonezen is an offline-first audiobook and music player with Android and Electron clients, a self-hosted
 Supabase stack, an Express API, and a catalog indexer. Audiobook progress synchronizes between devices;
-music progress remains local. The current worktree corrects automatic book-watch provisioning for every
-indexed cycle and refactors Android client boundaries without changing behavior.
+music progress remains local. The current worktree makes Android cached startup independent of network
+work, unblocks cached music during catalog refresh, and protects progress from late background replies.
+Build and device verification of these startup changes remain pending.
 
 This is the session barrel. Read it completely, then open only the topic relevant to the task:
 

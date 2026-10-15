@@ -71,7 +71,7 @@ polling с backoff и при следующем запуске забирает 
 2. Read local session from storage (fast, always).
 3. Detect network.
 4. **Offline:** load local catalog + local audiobook progress → show UI immediately. No JWT refresh. No server pull.
-5. **Online + session:** `refreshIfNeeded` (do not logout on expired JWT if we were offline); pull audiobook progress; start catalog sync (may continue in background after UI). Full catalog sync **upserts then prunes** local books/cycles/tracks that are no longer on the server (storage wipe alone does not remove stale catalog rows).
+5. **Online + session:** Desktop retains the bounded progress-pull bootstrap below. **Android + nonempty local catalog:** bind the user and prepare local progress hydration, then show the shell from local metadata before token refresh, progress pull, full catalog sync, or cycle-card calculations. **Android without a local catalog:** wait at most four seconds total for the background token-refresh/progress task, then show the shell while synchronization continues. Catalog refresh runs in parallel and **upserts then prunes** local books/cycles/tracks that are no longer on the server (storage wipe alone does not remove stale catalog rows).
 6. **No session:** show Auth after minimal local init.
 
 **UI signals:** Splash branding; no blank frame; main UI or Auth when bootstrap completes.
@@ -80,12 +80,14 @@ polling с backoff и при следующем запуске забирает 
 
 - Music progress is **not** pulled on splash.
 - Offline path must be fast — do not block on network timeouts.
+- **Android startup ownership:** wait for session storage to finish loading before treating a missing session as logout. Bootstrap is keyed by user ID; token/profile updates for that user neither cancel initialization nor restore the splash. Account changes cancel the previous user's startup work; late results must not apply to the new user.
+- **Android splash budget:** the four-second limit bounds waiting for an independent background task, including token refresh. The shell does not wait for a blocking HTTP call to acknowledge cancellation. Cached launches do not spend this network budget at all.
 - Desktop splash closes on `bootstrap-complete`, not only `ready-to-show`. Cold start attempts audiobook progress pull/`progressSync.start` **before** closing splash, but **fail-open** on offline or pull timeout (~4s) so local downloads stay playable.
 - After bootstrap hydrate, `progressSync.start` must **not** clear the push gate and re-open a wipe window while the UI is up (keep hydration for the same user).
 - **Cross-device refresh:** Desktop must still **pull** audiobook progress on every online `start` / window show even when already hydrated — hydration only gates **push**, not pull. Skipping pull leaves stale SQLite after listening on another device.
-- **Online Auth → login (incl. reinstall):** brief splash for a **bounded** progress pull; on timeout/offline open the shell with local cache. Do not hang the UI on bad network.
+- **Online Auth → login (incl. reinstall):** Desktop uses a brief splash for a bounded progress pull. Android opens immediately with an existing local catalog; without one it waits at most four seconds for background token refresh/progress pull. On timeout/offline open the shell and continue synchronization in the background.
 - **Push gate:** do not HTTP-push audiobook progress until a successful progress pull for the current hydrated user. Persist hydrated user id across process starts for the same account; clear on logout.
-- **Wipe-safe hydrate:** if local progress was empty at session start (reinstall), the first successful pull applies server rows to both play head and server snapshot. If local play head already existed, pull/Realtime update **server snapshot only** while `pending_sync` (do not silently overwrite listening). Do not auto-flush pending for a book with an active local↔server conflict.
+- **Wipe-safe hydrate:** if local progress was empty at session start (reinstall), the first successful pull applies server rows to both play head and server snapshot unless the user has already made a pending local edit. Pull/Realtime update **server snapshot only** while `pending_sync`, including edits made after the shell opens but before the pull finishes. Local writes and remote reconciliation must not race to overwrite each other. A late push response likewise preserves a newer pending local play head. Do not auto-flush pending for a book with an active local↔server conflict.
 - **CAS:** PUT sends `base_revision` (= last known server revision; `0` only when creating the first server row). Mismatch → 409 + current progress; refresh snapshot; **retry push once** if local is still auto-flushable (e.g. device listened ahead); do not loop dialogs in the same tap.
 - **Reconnect:** when the client comes back online, pull then flush pending (same gate as cold start — never push before hydrate).
 - **Profile pending:** «Ожидает» reflects `pending_sync` count and must refresh when progress saves / sync completes (not only on screen open).
@@ -94,12 +96,15 @@ polling с backoff и при следующем запуске забирает 
 flowchart TD
     launch[App launch] --> splash[Splash visible]
     splash --> local[Local session + catalog]
-    local --> net{Network?}
+    local --> cached{Android with local catalog?}
+    cached -->|yes| cachedUi[Show local UI immediately]
+    cachedUi --> background[Refresh session and sync in background]
+    cached -->|no| net{Network?}
     net -->|offline| offlineUi[UI with local data]
     net -->|online| auth[refreshIfNeeded]
     auth --> progress[Pull audiobook progress]
     progress --> catalog[Catalog sync]
-    catalog --> onlineUi[Show UI]
+    catalog --> onlineUi[Show UI with bounded wait]
 ```
 
 ### S2. Login after Auth (incl. reinstall)
@@ -110,8 +115,8 @@ flowchart TD
 
 **Expected behavior:**
 
-1. Show splash (or keep blocking shell) immediately on session flip **when online**.
-2. `refreshIfNeeded` → **bounded** pull `GET /progress/audiobooks` (~4s) → merge into local.
+1. Show splash on a user change while initializing local state. Android with a local catalog opens the shell immediately after that local initialization.
+2. Without a local catalog, Android waits up to four seconds total for an independent background `refreshIfNeeded` → `GET /progress/audiobooks` task. Desktop retains its bounded progress pull. Merge the result into local state when available.
 3. On success, timeout, or offline: show main UI; arm HTTP push only after a **successful** pull (background retry continues after fail-open).
 4. Catalog sync may continue in background after UI.
 
@@ -119,11 +124,20 @@ flowchart TD
 
 - Never push pending local progress before the first successful pull after login/reinstall.
 - Never block offline / poor-network users from playing already-downloaded content.
-- Wipe-safe hydrate prefers server when local progress was empty at session start; otherwise keep play head and refresh server snapshot.
+- Wipe-safe hydrate prefers server when local progress was empty at session start, while preserving pending edits made before the pull completes.
 - On account switch / logout: drop or ignore other users’ local audiobook progress rows.
+- Android retains user-scoped local rows when unbinding an account; queries and synchronization exclude them until that account is bound again. This avoids delayed logout cleanup deleting a new session's progress.
 ---
 
 ## Music
+
+**Android local startup:** display cached tracks and «Моя волна» after reading Room, without waiting for
+server refresh or a full download-directory scan. Initial download indicators use stored safe paths;
+file reconciliation runs in the background and playback validates the selected file before starting.
+«Загрузка библиотеки…» may replace the content only while the visible track list is empty and initial
+loading is unfinished. With no cache and no network, show the existing empty state. Music and audiobooks
+share one startup catalog refresh and receive the same completion notification; background updates keep
+available content visible and preserve the active music queue's order.
 
 ### M1. Download all
 

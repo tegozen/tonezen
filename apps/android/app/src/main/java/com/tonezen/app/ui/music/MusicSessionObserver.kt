@@ -12,6 +12,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -30,7 +32,6 @@ internal class MusicSessionObserver(
     private val downloadQueueNotifier: DownloadQueueNotifier,
     private val localLibraryNotifier: LocalLibraryNotifier,
 ) {
-    private var catalogOwnerKey: String? = null
     private var pendingCatalogReload = false
 
     fun start() {
@@ -67,6 +68,7 @@ internal class MusicSessionObserver(
             networkMonitor.online.collect { online ->
                 val wasOnline = uiState.value.isNetworkOnline
                 uiState.update { it.copy(isNetworkOnline = online) }
+                catalogLoader.refreshLoadingState()
                 if (wasOnline && !online) {
                     musicHandler.onNetworkOffline()
                 }
@@ -80,13 +82,13 @@ internal class MusicSessionObserver(
                 }
         }
         scope.launch {
-            sessionRepository.session.collectLatest { sessionData ->
-                val ownerKey = sessionData?.userId ?: "__anonymous__"
-                if (ownerKey != catalogOwnerKey) {
-                    catalogOwnerKey = ownerKey
-                    catalogLoader.loadMusicLibrary(sessionData)
-                }
+            sessionRepository.loadedSession.map { it?.userId }.distinctUntilChanged().collectLatest { userId ->
+                pendingCatalogReload = false
+                catalogLoader.loadMusicLibrary(sessionRepository.loadSession()?.takeIf { it.userId == userId })
             }
+        }
+        scope.launch {
+            catalogSyncRepository.isRefreshing.collect { catalogLoader.refreshLoadingState() }
         }
         scope.launch {
             var lastMusicSnapshotUiKey: MusicSnapshotUiKey? = null

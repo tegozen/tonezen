@@ -10,15 +10,21 @@ import com.tonezen.app.domain.model.SessionState
 import com.tonezen.app.domain.session.SessionManager
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -32,17 +38,24 @@ class SessionRepository @Inject constructor(
 ) {
     private val loadScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val refreshLock = Mutex()
+    private val sessionWriteLock = Mutex()
     private var refreshInFlight: Deferred<StoredSession?>? = null
+    private var refreshOwner: StoredSession? = null
     private val _session = MutableStateFlow<StoredSession?>(null)
     val session: StateFlow<StoredSession?> = _session.asStateFlow()
     private val _isLoaded = MutableStateFlow(false)
     val isLoaded: StateFlow<Boolean> = _isLoaded.asStateFlow()
+    val loadedSession: Flow<StoredSession?> = combine(isLoaded, session) { loaded, stored ->
+        loaded to stored
+    }.filter { it.first }.map { it.second }
 
     init {
         loadScope.launch {
-            if (!_isLoaded.value) {
-                _session.value = sessionStore.load()?.let(::withClientAvatarUrl)
-                _isLoaded.value = true
+            sessionWriteLock.withLock {
+                if (!_isLoaded.value) {
+                    _session.value = sessionStore.load()?.let(::withClientAvatarUrl)
+                    _isLoaded.value = true
+                }
             }
         }
     }
@@ -54,14 +67,18 @@ class SessionRepository @Inject constructor(
         return sessionManager.isAccessTokenUsable(session)
     }
 
-    suspend fun saveSession(session: StoredSession) {
+    suspend fun saveSession(session: StoredSession) = sessionWriteLock.withLock {
+        persistSession(session)
+    }
+
+    private suspend fun persistSession(session: StoredSession) {
         val normalized = withClientAvatarUrl(session)
         sessionStore.save(normalized)
         _session.value = normalized
         _isLoaded.value = true
     }
 
-    suspend fun clearSession() {
+    suspend fun clearSession() = sessionWriteLock.withLock {
         sessionStore.clear()
         _session.value = null
         _isLoaded.value = true
@@ -83,24 +100,26 @@ class SessionRepository @Inject constructor(
     }
 
     private suspend fun coalescedRefresh(force: Boolean): StoredSession? {
-        refreshInFlight?.takeIf { it.isActive }?.let { return it.await() }
-
-        val session = loadSession() ?: return null
-        if (!needsRefresh(session, force)) return session
-
-        return coroutineScope {
-            val deferred = refreshLock.withLock {
-                refreshInFlight?.takeIf { it.isActive } ?: async(Dispatchers.IO) {
-                    performRefresh()
-                }.also { refreshInFlight = it }
+        val deferred = refreshLock.withLock {
+            val session = loadSession() ?: return null
+            refreshInFlight?.takeIf {
+                it.isActive && refreshOwner?.userId == session.userId &&
+                    refreshOwner?.refreshToken == session.refreshToken
+            } ?: run {
+                if (!needsRefresh(session, force)) return session
+                loadScope.async { performRefresh(session) }.also {
+                    refreshOwner = session
+                    refreshInFlight = it
+                }
             }
-            try {
-                deferred.await()
-            } finally {
-                refreshLock.withLock {
-                    if (refreshInFlight == deferred && deferred.isCompleted) {
-                        refreshInFlight = null
-                    }
+        }
+        return try {
+            deferred.await()
+        } finally {
+            refreshLock.withLock {
+                if (refreshInFlight == deferred && deferred.isCompleted) {
+                    refreshInFlight = null
+                    refreshOwner = null
                 }
             }
         }
@@ -112,27 +131,36 @@ class SessionRepository @Inject constructor(
             (networkMonitor.isOnline() && sessionManager.isExpired(session))
     }
 
-    private suspend fun performRefresh(): StoredSession? {
-        val session = loadSession() ?: return null
+    private suspend fun performRefresh(session: StoredSession): StoredSession? {
         val userId = session.userId
         if (!networkMonitor.isOnline()) return session
         return try {
             val refreshed = authRepository.refreshSession(session.refreshToken)
-            // Logout (or account switch) may have cleared session while refresh was in flight.
-            val current = loadSession()
-            if (current == null || current.userId != userId) {
-                return current
+            sessionWriteLock.withLock {
+                currentCoroutineContext().ensureActive()
+                val current = loadSession()
+                if (current == null || current.userId != userId || current.refreshToken != session.refreshToken) {
+                    return@withLock current
+                }
+                val merged = mergeProfileOnRefresh(current, refreshed)
+                persistSession(merged)
+                merged
             }
-            val merged = mergeProfileOnRefresh(current, refreshed)
-            saveSession(merged)
-            merged
         } catch (e: RemoteHttpException) {
             if (networkMonitor.isOnline() && e.isInvalidRefreshToken) {
-                clearSession()
-                null
+                sessionWriteLock.withLock {
+                    val current = loadSession()
+                    if (current != null && current.userId == userId && current.refreshToken == session.refreshToken) {
+                        sessionStore.clear()
+                        _session.value = null
+                    }
+                    loadSession()
+                }
             } else {
                 loadSession() ?: session
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: Exception) {
             loadSession() ?: session
         }

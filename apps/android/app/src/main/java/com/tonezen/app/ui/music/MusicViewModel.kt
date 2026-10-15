@@ -62,8 +62,8 @@ class MusicViewModel @Inject constructor(
         uiState = _uiState,
         scope = viewModelScope,
         session = session,
-        catalogRepository = catalogRepository,
         sessionRepository = sessionRepository,
+        catalogSyncRepository = catalogSyncRepository,
         networkMonitor = networkMonitor,
         musicHandler = musicHandler,
     )

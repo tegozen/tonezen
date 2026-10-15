@@ -6,15 +6,22 @@ import com.tonezen.app.data.network.NetworkMonitor
 import com.tonezen.app.domain.model.StoredSession
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okhttp3.OkHttpClient
 
 @Singleton
@@ -51,6 +58,9 @@ class CatalogSyncRepository @Inject constructor(
 
     private val _catalogUpdated = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val catalogUpdated: SharedFlow<Unit> = _catalogUpdated.asSharedFlow()
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing = _isRefreshing.asStateFlow()
+    private val refreshLock = Mutex()
 
     private var debounceJob: Job? = null
     private var lastSyncAtMs: Long = 0L
@@ -65,6 +75,23 @@ class CatalogSyncRepository @Inject constructor(
         debounceJob?.cancel()
         debounceJob = null
         binder.stop()
+    }
+
+    internal suspend fun refreshFromRemote(session: StoredSession) = refreshLock.withLock {
+        currentCoroutineContext().ensureActive()
+        if (sessionRepository.loadSession()?.userId != session.userId) return@withLock
+        _isRefreshing.value = true
+        try {
+            catalogRepository.syncFromRemote(session.accessToken) {
+                sessionRepository.loadSession()?.userId == session.userId
+            }
+            currentCoroutineContext().ensureActive()
+            if (sessionRepository.loadSession()?.userId != session.userId) return@withLock
+            lastSyncAtMs = System.currentTimeMillis()
+            _catalogUpdated.emit(Unit)
+        } finally {
+            _isRefreshing.value = false
+        }
     }
 
     suspend fun updateAuth() {
@@ -89,9 +116,9 @@ class CatalogSyncRepository @Inject constructor(
                 if (elapsed < RATE_LIMIT_MS) {
                     delay(RATE_LIMIT_MS - elapsed)
                 }
-                catalogRepository.syncFromRemote(session.accessToken)
-                lastSyncAtMs = System.currentTimeMillis()
-                _catalogUpdated.emit(Unit)
+                refreshFromRemote(session)
+            } catch (e: CancellationException) {
+                throw e
             } catch (_: Exception) {
                 // Best-effort; local cache remains authoritative offline.
             }
