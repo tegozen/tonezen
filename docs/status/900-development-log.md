@@ -1,5 +1,9 @@
 # 900 — Development log
 
+- 2026-10-15: Committed the Android cold-start fix as 82320fa, then bumped both clients from 0.26.0 to
+  0.26.1 (Android code 48) and generated release migration 060 with Russian notes. The user requested
+  version changes only; release builds, applying the migration, tagging, and publication remain pending.
+
 - 2026-10-15: Made Android cached startup local-first, keyed bootstrap by loaded session owner, and bounded
   empty-cache splash waiting independently of HTTP. Unified catalog refresh, exposed cached music before
   background file reconciliation, and preserved pending progress across late replies and account changes.

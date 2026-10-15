@@ -2,7 +2,8 @@
 
 Last status update: 2026-10-15.
 
-- Current declared client version is 0.26.0 (Android code 47).
+- Current declared client version is 0.26.1 (Android code 48). Migration 060 records its Russian release
+  notes but has not been applied. Release builds, tag creation, and publication were deferred by the user.
 - Android cold-start and music-cache changes are source-only. No build, lint, tests, or runtime/device
   verification was requested or performed. Check expired-token cold launch, large downloaded libraries,
   offline/unreachable server, empty-cache four-second fail-open, account changes, and late progress replies.
