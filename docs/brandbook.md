@@ -16,7 +16,7 @@ Canonical implementation:
 | Shared components | `apps/android/app/src/main/java/com/tonezen/app/ui/components/` |
 | User-facing copy (Russian) | `apps/android/app/src/main/res/values/strings.xml` |
 
-Desktop and marketing should map to the same tokens. Do not invent palette or layout values outside this contract.
+Android and marketing should map to the same tokens. Do not invent palette or layout values outside this contract.
 
 ## Product Principles
 
@@ -108,7 +108,7 @@ Android uses **Material 3 default typography** (`MaterialTheme.typography`) with
 | `labelMedium` | 12 / 16 | SemiBold | Cycle progress overlay |
 | `labelSmall` | 11 / 16 | Medium / SemiBold | Chips, bottom nav, round controls |
 
-Font family: platform default sans (Roboto on Android). Desktop may use Inter or system UI sans with the same sizes.
+Font family: platform default sans (Roboto on Android). Marketing may use Inter or system UI sans with the same sizes.
 
 ## Spacing And Shape
 
@@ -345,5 +345,5 @@ Four items with 26 dp rounded icon box: selected teal fill + teal border; inacti
 - Material `colorScheme` maps teal → `primary`, amber → `secondary`, `surfaceTint = Transparent`.
 - Scroll surfaces register with `HazeState` so chrome and sheets blur content behind them.
 - Generated cover gradients (`coverBrush`, `trackCoverBrush`) are dev/catalog fallbacks; production art from signed URLs.
-- Desktop maps the same token names to Tailwind/CSS variables.
+- Marketing pages map the same token names to CSS variables.
 - Avoid direct HTTP access to content volume; use signed URLs for remote media and artwork.

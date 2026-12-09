@@ -4,19 +4,15 @@
  *
  * - tonezen-android-mapping.txt.gz
  * - tonezen-android-proguard-uuid.txt
- * - tonezen-desktop-sourcemaps.tar.gz
  */
-import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
-import { walkFiles } from "./glitchtip-api.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
 const androidApp = path.join(root, "apps/android/app");
-const desktopOut = path.join(root, "apps/desktop/out");
 const destDir = path.join(root, "docker/landing/public/downloads");
 
 function findProguardUuid() {
@@ -63,32 +59,6 @@ function collectAndroid() {
   return { gzPath, uuid, bytes: fs.statSync(gzPath).size };
 }
 
-function collectDesktop() {
-  if (!fs.existsSync(desktopOut)) {
-    console.log("collect-release-symbols: apps/desktop/out missing, skip");
-    return null;
-  }
-  const files = walkFiles(desktopOut, [".js", ".map"]);
-  if (files.length === 0) {
-    console.log("collect-release-symbols: no desktop js/map files, skip");
-    return null;
-  }
-  const archive = path.join(destDir, "tonezen-desktop-sourcemaps.tar.gz");
-  if (fs.existsSync(archive)) fs.unlinkSync(archive);
-  // Relative paths from out/ so the archive is portable.
-  const rels = files.map((f) => path.relative(desktopOut, f).split(path.sep).join("/"));
-  const result = spawnSync(
-    "tar",
-    ["-czf", archive, "-C", desktopOut, ...rels],
-    { encoding: "utf8" },
-  );
-  if (result.status !== 0) {
-    console.warn("collect-release-symbols: tar failed", result.stderr || result.error);
-    return null;
-  }
-  return { archive, count: files.length, bytes: fs.statSync(archive).size };
-}
-
 function main() {
   fs.mkdirSync(destDir, { recursive: true });
   const android = collectAndroid();
@@ -97,13 +67,6 @@ function main() {
       `collect-release-symbols: ${path.basename(android.gzPath)}` +
         ` (${(android.bytes / (1024 * 1024)).toFixed(1)} MiB)` +
         (android.uuid ? ` uuid=${android.uuid}` : ""),
-    );
-  }
-  const desktop = collectDesktop();
-  if (desktop) {
-    console.log(
-      `collect-release-symbols: ${path.basename(desktop.archive)}` +
-        ` (${desktop.count} files, ${(desktop.bytes / (1024 * 1024)).toFixed(1)} MiB)`,
     );
   }
 }

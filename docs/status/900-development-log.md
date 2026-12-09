@@ -1,5 +1,18 @@
 # 900 — Development log
 
+- 2026-12-09: With test edits/runs authorized, replaced stale API LWW expectations with CAS coverage,
+  added mocked concurrent-insert/409 route regression, and fixed password/UUID fixtures and mock resets.
+  Passed API 68, indexer 52, Storage paths 10, release migrations 5, plus EOL/landing/bump checks.
+  Dependencies installed with lifecycle scripts disabled. No client builds, lint, or live DB checks.
+
+- 2026-12-09: Finished Android-only landing checks: removed retired Desktop screenshot/chrome assertions,
+  reject Windows/macOS download links, and aligned the feature-strip height expectation. Read the bump
+  check and confirmed it has no Desktop requirements. No commands, builds, or checks were executed.
+
+- 2026-12-09: Removed Desktop source, landing downloads, build/configuration wiring and provisioning;
+  updated Android-only release guidance and CAS documentation. Fixed concurrent first progress inserts
+  to return 409 with the winner snapshot. No commands, builds, tests, or runtime verification performed.
+
 - 2026-10-15: Committed the Android cold-start fix as 82320fa, then bumped both clients from 0.26.0 to
   0.26.1 (Android code 48) and generated release migration 060 with Russian notes. The user requested
   version changes only; release builds, applying the migration, tagging, and publication remain pending.

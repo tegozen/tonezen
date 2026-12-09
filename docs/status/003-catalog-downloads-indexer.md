@@ -8,7 +8,7 @@
   tolerate missed subscriptions and expired-token recovery.
 - Content volume is private. Clients download only through signed URLs; URL origin/path validation and
   byte-range forwarding protect both access and local playback.
-- Android and desktop use persistent prioritized download queues with retry/resume behavior, per-track and
+- Android uses a persistent prioritized download queue with retry/resume behavior, per-track and
   bulk actions, progress UI, stale-state reconciliation, and safe `.part` promotion. Existing files finish
   queue items instead of causing redownload loops.
 - “Download all” and playback-triggered download use the same queue semantics for audiobooks and music.

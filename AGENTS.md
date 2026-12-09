@@ -5,7 +5,6 @@
 Monorepo offline-first media player:
 
 - **Android** — Kotlin, Jetpack Compose, Media3, Room
-- **Desktop** — Electron, React, Vite, Tailwind CSS, better-sqlite3
 - **Backend** — Self-hosted Supabase (Auth, Realtime, Storage, Studio), catalog indexer
 
 Shared API contract: [`docs/openapi.yaml`](docs/openapi.yaml).
@@ -40,16 +39,15 @@ Content types:
 ui → domain → data
 ```
 
-Dependencies point inward only. Domain logic must not import Android, Electron, or Supabase SDKs.
+Dependencies point inward only. Domain logic must not import Android or Supabase SDKs.
 
 ### Client UX flows (mandatory)
 
-Before changing library, playback, downloads, or progress UI/logic on **Android** or **Desktop**, read [`docs/client-user-flows.md`](docs/client-user-flows.md).
+Before changing library, playback, downloads, or progress UI/logic on **Android**, read [`docs/client-user-flows.md`](docs/client-user-flows.md).
 
 - Treat it as the source of truth for user-visible behavior.
-- Android and Desktop must stay behaviorally aligned unless the doc explicitly allows a platform exception.
 - When fixing a bug or adding a feature in these areas, update the doc if behavior changes.
-- Prefer implementing rules in `domain/` (Android) and `apps/desktop/src/core/` (Desktop); UI only orchestrates.
+- Prefer implementing rules in `domain/`; UI only orchestrates.
 
 ### Android (Kotlin) — mandatory structure
 
@@ -79,7 +77,7 @@ Shared Navigation Compose checklist: [`.agents/rules/navigation-compose.md`](.ag
 - **Destinations vs overlays** — full-screen pages belong in the navigation graph; dialogs, sheets, crop UI, and expanded player remain transient UI state. System Back closes overlays before popping a destination.
 - **IO on background** — all Room/HTTP via `suspend` or `Flow`; no `while (true)` polling in ViewModel.
 - **Modules ~≤200 lines** — split screens, DAOs, and API clients by feature/domain.
-- **Tests** — Android has no unit/instrumentation suite (same policy as desktop); add tests only when the user explicitly asks.
+- **Tests** — Android has no unit/instrumentation suite; add tests only when the user explicitly asks.
 
 **Known debt (fix when touching the area)**
 
@@ -105,7 +103,7 @@ Shared Navigation Compose checklist: [`.agents/rules/navigation-compose.md`](.ag
 
 - **Push:** Supabase Realtime `postgres_changes` on `audiobook_progress`, catalog tables
 - **Pull:** REST on login / reconnect (`GET /progress/audiobooks`, catalog endpoints)
-- **Conflict resolution:** last-write-wins by `updated_at`
+- **Conflict resolution:** monotonic server `revision` with CAS (`base_revision`); keep pending local edits when applying remote snapshots
 - Local write always; server push when authenticated and online
 - Music progress stays local only — no Realtime subscription
 
@@ -114,28 +112,6 @@ Shared Navigation Compose checklist: [`.agents/rules/navigation-compose.md`](.ag
 - Expired JWT while **offline** ≠ logout
 - Refresh tokens **only when online**
 - Never block UI or force logout on cold start without network
-
-### Desktop lifecycle
-
-- Close (X) and minimize → hide to system tray
-- `app.quit()` only from tray context menu «Exit» with explicit quit flag
-
-### Desktop structure
-
-```
-apps/desktop/src/
-  core/           # Cross-process domain (@core/*): auth, catalog, downloads, playback, profile, progress, platform, ipc
-  main/           # Electron main by domain: app, window, media, catalog, downloads, progress, profile, session, db, ipc
-  preload/
-  renderer/src/   # Feature-Sliced Design (@/*)
-    app/          # segments: providers/, model/, shell/, styles/ (no slices)
-    pages/ widgets/ features/ entities/ shared/
-```
-
-- Pure rules live in `src/core/` (no Electron/React imports).
-- Renderer layers: `app → pages → widgets → features → entities → shared`; import only downward; slice public API via `index.ts`.
-- Enforce with `npm run lint:fsd` (steiger) as part of `make lint`.
-- Main process: tray-first lifecycle; IPC handlers register in `main/ipc/`.
 
 ## Agent Skills
 
@@ -158,7 +134,7 @@ apps/desktop/src/
   unless the user explicitly asks for it. Work in the current checkout/branch by default.
 - Atomic commits: one logical change per PR
 - Commit messages and code comments: **English**
-- UI strings: **Russian only** — inline at usage sites (Android Compose and Desktop); no English user-facing copy in clients
+- UI strings: **Russian only** — inline at usage sites (Android Compose); no English user-facing copy in clients
 
 ## Code Style
 
@@ -166,16 +142,15 @@ apps/desktop/src/
 |------|------|-------|
 | Kotlin/Android | `./gradlew` (+ ktlint/detekt when configured) | See [kotlin-android.md](.agents/rules/kotlin-android.md): feature ViewModels, UDF, repos per domain, pure `domain/`, Compose stateless, inline Russian UI copy |
 | TypeScript/React | ESLint + Prettier | strict TS; functional components; hooks for logic; UI copy inline at usage sites (**Russian only**) |
-| Desktop renderer UI | Tailwind CSS v4 + CSS modules | FSD in `renderer/src`; domain in `src/core`; prefer `*.module.css` with `@reference` for new UI (no Sass); legacy globals in `app/styles/styles.css` |
 | SQL | pg formatter | snake_case; explicit RLS in migrations |
 | API (Express/Node) | ESLint + Prettier | Modules < 200 lines; no `any`; domain repos under `db/` |
-| Indexer (Node/TS) | ESLint + Prettier | Same as desktop; pure parsers + thin DB/storage IO |
+| Indexer (Node/TS) | ESLint + Prettier | Strict TypeScript; pure parsers + thin DB/storage IO |
 
 ## Tests (optional)
 
 - Tests are **not** mandatory for merges or PRs.
 - Write or update tests only when the user explicitly asks.
-- Backend (`make test` targets for api/indexer) remain available; desktop and Android have no unit-test suite.
+- Backend (`make test` targets for api/indexer) remain available; Android has no unit-test suite.
 
 ## Forbidden
 
@@ -185,7 +160,6 @@ apps/desktop/src/
 - Server sync of music playback progress
 - Bypassing RLS for convenience
 - Logout / UI block on expired JWT when offline
-- Desktop `app.quit()` on window close without explicit quit flag
 - Synchronous JWT exp check on main thread at cold start without network
 - PRs > 400 lines without justification
 - Writing/updating tests or running any commands without an explicit user request (see Agent execution policy)
@@ -201,8 +175,8 @@ apps/desktop/src/
 
 ```bash
 docker compose up -d          # Start backend stack
-make lint                     # Run linters (desktop typecheck included)
-make test                     # Run available unit tests (backend/landing; no desktop suite)
+make lint                     # Run backend linters
+make test                     # Run available unit tests (backend/landing)
 ```
 
 ### Android builds from WSL

@@ -10,9 +10,9 @@
 - Realtime tenant/schema bootstrap, storage migrations, health checks, first-run admin seed, and migration
   ownership were hardened during the initial production rollout.
 - GlitchTip/Sentry-compatible crash reporting and symbol collection are integrated for production clients;
-  release builds skip unavailable mapping uploads rather than failing incorrectly.
-- Landing exposes recent release metadata and downloadable artifacts. Release skills build platform
-  packages, copy artifacts to landing downloads, bump both clients, tag, and push only when explicitly
+  release builds collect available Android mapping files locally; uploads are separate.
+- Landing exposes recent release metadata and downloadable artifacts. Release skills build the Android
+  package, copy artifacts to landing downloads, bump Android, tag, and push only when explicitly
   invoked.
 - Android release signing requires an explicit persistent keystore; git-ignored
   `apps/android/signing.properties` supports portable paths relative to the Android project, with
@@ -28,3 +28,7 @@
   from Storage's own migrations. After migrate stopped at 017, starting `rest storage` with `--no-deps`
   and then rerunning normal startup completed migrations and seeds. This workaround was verified;
   automatic fresh-bootstrap ordering remains a known gap.
+
+- Concurrent first progress writes use insert-on-conflict and return the winning server snapshot as CAS
+  conflict (409), rather than failing with a uniqueness error. Desktop source, distribution links, build
+  wiring, and new GlitchTip project provisioning were removed; existing server crash history is retained.

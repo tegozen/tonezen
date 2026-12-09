@@ -13,9 +13,8 @@ from apps.organizations_ext.models import Organization
 from apps.projects.models import Project, ProjectKey
 from apps.teams.models import Team
 
-# Fixed project IDs (must match Android/Desktop client DSN builders).
+# Fixed project IDs (must match Android client DSN builder).
 ANDROID_PROJECT_ID = 1
-DESKTOP_PROJECT_ID = 2
 
 
 def _require(name: str) -> str:
@@ -95,7 +94,7 @@ def _ensure_project(
         if by_slug is not None and by_slug.id != project_id:
             raise SystemExit(
                 f"Project {name!r} exists as id={by_slug.id}, expected id={project_id}. "
-                "Reset glitchtip-postgres volume or keep fixed project ids (android=1, desktop=2)."
+                "Reset glitchtip-postgres volume or keep fixed Android project id (android=1)."
             )
         # Explicit pk: Project.save() skips auto ProjectKey creation when pk is set.
         project = Project(
@@ -171,7 +170,6 @@ def main() -> None:
     email = (os.environ.get("ADMIN_EMAIL") or "admin@tonezen.local").strip()
     password = _require("ADMIN_PASSWORD")
     android_key = _parse_public_key(_require("GLITCHTIP_ANDROID_PUBLIC_KEY"))
-    desktop_key = _parse_public_key(_require("GLITCHTIP_DESKTOP_PUBLIC_KEY"))
     auth_token = _require("GLITCHTIP_AUTH_TOKEN")
 
     user = _ensure_admin(email, password)
@@ -184,14 +182,6 @@ def main() -> None:
         name="tonezen-android",
         platform="android",
         public_key=android_key,
-    )
-    _ensure_project(
-        org=org,
-        team=team,
-        project_id=DESKTOP_PROJECT_ID,
-        name="tonezen-desktop",
-        platform="javascript-electron",
-        public_key=desktop_key,
     )
     _ensure_auth_token(user, auth_token)
     print("GlitchTip seed complete")

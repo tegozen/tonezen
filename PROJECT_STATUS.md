@@ -1,12 +1,13 @@
 # Tonezen — project status
 
-Last updated: 2026-10-15. Current client version: 0.26.1 (release build pending).
+Last updated: 2026-12-09. Current client version: 0.26.1 (release build pending).
 
-Tonezen is an offline-first audiobook and music player with Android and Electron clients, a self-hosted
+Tonezen is an offline-first audiobook and music player with an Android client, a self-hosted
 Supabase stack, an Express API, and a catalog indexer. Audiobook progress synchronizes between devices;
 music progress remains local. The current worktree makes Android cached startup independent of network
 work, unblocks cached music during catalog refresh, and protects progress from late background replies.
-Android version code is 48. Release migration 060 is prepared; builds, release tag, publication, and
+Desktop has been removed from the repository and release/deployment wiring. Concurrent first progress
+writes now return a CAS conflict instead of a uniqueness error. Android version code is 48. Release migration 060 is prepared; builds, release tag, publication, and
 device verification remain pending at the user's request.
 
 This is the session barrel. Read it completely, then open only the topic relevant to the task:

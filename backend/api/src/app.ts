@@ -30,7 +30,7 @@ function resolveCorsOrigin(config: AppConfig): boolean | string[] {
     .map((origin) => origin.trim())
     .filter(Boolean);
   if (fromEnv.length > 0) return fromEnv;
-  // Default: allow the public base URL only (desktop/Android use native HTTP, not CORS).
+  // Default: allow the public base URL only (Android uses native HTTP, not CORS).
   const base = process.env.TONEZEN_BASE_URL?.replace(/\/$/, "");
   return base ? [base] : false;
 }

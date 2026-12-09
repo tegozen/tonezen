@@ -22,13 +22,13 @@ git log -5 --oneline
 
 - **Format:** Conventional Commits in **English**
 - **Types:** `feat`, `fix`, `test`, `refactor`, `docs`, `chore`, `ci`
-- **Scope (optional):** `android`, `desktop`, `indexer`, `api`, `docker`
+- **Scope (optional):** `android`, `indexer`, `api`, `docker`
 - **Focus on why**, 1–2 sentences in subject; body only if needed
 - Match recent repo style from `git log`
 
 Examples:
 ```
-feat(desktop): load client config from root .env file
+feat(android): load client config from root .env file
 fix(indexer): include checksum and duration in track_files upsert
 docs: remove deploy-vps script, use docker compose only
 ```
@@ -81,7 +81,6 @@ git status
 | Path | Scope |
 |------|-------|
 | `apps/android/` | `android` |
-| `apps/desktop/` | `desktop` |
 | `backend/indexer/` | `indexer` |
 | `backend/api/` | `api` |
 | `docker-compose.yml`, `docker/` | `docker` |

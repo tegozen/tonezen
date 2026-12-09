@@ -60,9 +60,24 @@ export class ProgressRepository {
           `INSERT INTO audiobook_progress (
              user_id, book_id, track_id, position_ms, updated_at, revision
            ) VALUES ($1, $2, $3, $4, now(), 1)
+           ON CONFLICT (user_id, book_id) DO NOTHING
            RETURNING book_id, track_id, position_ms, updated_at, revision`,
           [userId, bookId, trackId, positionMs],
         );
+        if (inserted.rows.length === 0) {
+          // A concurrent first write may insert after our initial SELECT found no row.
+          const winner = await client.query(
+            `SELECT book_id, track_id, position_ms, updated_at, revision
+             FROM audiobook_progress WHERE user_id = $1 AND book_id = $2
+             FOR UPDATE`,
+            [userId, bookId],
+          );
+          await client.query("ROLLBACK");
+          const progress = winner.rows[0] as ProgressRecord | undefined;
+          return progress
+            ? { conflict: true as const, progress }
+            : { error: "cas_conflict" as const };
+        }
         await client.query("COMMIT");
         return { progress: inserted.rows[0] };
       }

@@ -11,13 +11,11 @@ Explicit `/bump` invocation **includes the commit and release-tag push** (overri
 
 ## Version files
 
-Keep these in sync (same semver):
+Android is the only client version source:
 
 | File | Fields |
 |------|--------|
 | `apps/android/app/build.gradle.kts` | `versionName`, `versionCode` (+1 each bump) |
-| `apps/desktop/package.json` | `version` |
-| `apps/desktop/package-lock.json` | top-level `version` and `packages[""].version` |
 
 Do **not** bump backend `package.json` versions — clients only.
 
@@ -33,7 +31,7 @@ Do **not** bump backend `package.json` versions — clients only.
 - **User says patch/minor/major:** treat it as an override only if it is not lower than the inferred bump.
 - **User gives exact version** (e.g. `0.2.0`): set that semver everywhere only if it is greater than the latest tag and not lower than the inferred bump.
 
-After bump, `versionName` (Android) must equal `package.json` `version` (desktop).
+Android `versionName` is the authoritative client SemVer.
 
 If the SemVer decision is ambiguous, **stop and ask**. Do not silently default to patch.
 
@@ -46,7 +44,7 @@ Bump release:
 - [ ] Versions bumped in all client files
 - [ ] Release migration created for `app_versions`
 - [ ] Commit created
-- [ ] build-release executed (read `.agents/skills/build-release/SKILL.md`; include macOS DMG when running on macOS)
+- [ ] build-release executed (read `.agents/skills/build-release/SKILL.md`)
 - [ ] Artifacts copied to landing downloads
 - [ ] Version tag created on the release commit and pushed to `origin`
 - [ ] Summary reported
@@ -81,7 +79,7 @@ if ($lastRelease) {
 ```
 
 - If `$lastTag` is empty: **stop** and ask for an initial exact version/tag strategy.
-- Read current `versionName` / `versionCode` / desktop `version` — they must already match `$lastVersion`.
+- Read current Android `versionName` / `versionCode`; `versionName` must match `$lastVersion`.
 - Confirm root `.env` has `TONEZEN_BASE_URL` and `ANON_KEY` (needed for build-release).
 - If `HEAD` already points at `$lastTag` and there are no changes since it: **stop**; there is nothing to release.
 
@@ -130,29 +128,12 @@ $releaseChangelog = @(
 
 ### 3. Bump versions
 
-**Desktop** (from repo root):
-
-```powershell
-cd apps/desktop
-npm version patch --no-git-tag-version
-```
-
-Replace `patch` with the inferred `minor` or `major` when required. For an explicit version:
-
-```powershell
-npm version 0.2.0 --no-git-tag-version
-```
-
-Note the new version from `package.json`:
-
-```powershell
-$newVersion = (Get-Content apps/desktop/package.json | ConvertFrom-Json).version
-```
+Set `$newVersion` to the inferred or explicitly requested SemVer.
 
 **Android** — edit `apps/android/app/build.gradle.kts`:
 
 - `versionCode = <previous + 1>`
-- `versionName = "<new semver from desktop>"`
+- `versionName = "<new semver>"`
 
 Before committing, confirm no tag already exists for the new version:
 
@@ -186,10 +167,10 @@ The generator refuses empty changelogs, non-SemVer versions, English-only change
 
 Follow [git-commit](../git-commit/SKILL.md) safety rules (no secrets, no `--no-verify`).
 
-Stage only version files and the new release migration:
+Stage only the Android version file and the new release migration:
 
 ```powershell
-git add apps/android/app/build.gradle.kts apps/desktop/package.json apps/desktop/package-lock.json $releaseMigrationPath
+git add apps/android/app/build.gradle.kts $releaseMigrationPath
 git commit -m @'
 chore(release): bump app versions to X.Y.Z
 '@
@@ -203,24 +184,14 @@ Replace `X.Y.Z` with the actual new version. Do **not** push unless user asks.
 Read and execute **[build-release](../build-release/SKILL.md)** in full:
 
 1. Detect native Windows, macOS, WSL, or other Linux and use the matching host path from `build-release`.
-2. On WSL, build Android in `mingc/android-build-box` and Windows through native Windows interop from a temporary `C:` copy; never use Wine.
-3. If the current host is macOS, also build `apps/desktop` with `npm run dist:mac`.
-
-Run Android and Windows builds in parallel when possible. On macOS, run the Windows and macOS desktop packaging steps from `apps/desktop` and wait for both before copying artifacts.
+2. On WSL, build Android in `mingc/android-build-box` with the persistent Gradle cache volume.
 
 ### 7. Copy to landing (default for bump)
 
-Unlike standalone build-release, **always copy** after successful builds:
+The build-release workflow already copies the APK and symbols; confirm those outputs. If the copy needs to be repeated:
 
 ```powershell
 Copy-Item -Force apps/android/app/build/outputs/apk/release/app-release.apk docker/landing/public/downloads/tonezen-android.apk
-Copy-Item -Force apps/desktop/release/tonezen-windows.exe docker/landing/public/downloads/tonezen-windows.exe
-```
-
-If the bump workflow is running on macOS and `dist:mac` produced a DMG, also copy:
-
-```powershell
-Copy-Item -Force apps/desktop/release/tonezen-macos.dmg docker/landing/public/downloads/tonezen-macos.dmg
 ```
 
 Then collect crash symbols next to the binaries:
@@ -262,12 +233,11 @@ Tell the user:
 - Release migration path
 - Artifact paths and file sizes
 - Landing copy paths
-- macOS DMG path and landing copy path when built
 - Reminder: push the release branch/commit and upload binaries to prod server if needed
 
 ## Do not
 
-- Commit `.env`, `client.env`, APK/EXE, or `docker/landing/public/downloads/*`
+- Commit `.env`, APK, or `docker/landing/public/downloads/*`
 - Write different changelog text into the release migration and tag
 - Manually edit committed or applied release migrations
 - Bump without committing then building — all three steps are one workflow

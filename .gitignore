@@ -37,10 +37,6 @@ apps/android/.idea/
 *.keystore
 tonezen-*.db
 
-# Desktop
-apps/desktop/out/
-apps/desktop/release/
-apps/desktop/node_modules/
 
 # Backend
 backend/indexer/node_modules/
@@ -61,6 +57,5 @@ coverage/
 
 # Deno
 backend/supabase/functions/.deno/
-apps/desktop/client.env
 # CocoIndex Code (ccc)
 /.cocoindex_code/

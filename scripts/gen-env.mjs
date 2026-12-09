@@ -28,7 +28,6 @@ const SECRET_KEYS = [
   "GLITCHTIP_SECRET_KEY",
   "GLITCHTIP_POSTGRES_PASSWORD",
   "GLITCHTIP_ANDROID_PUBLIC_KEY",
-  "GLITCHTIP_DESKTOP_PUBLIC_KEY",
   "GLITCHTIP_AUTH_TOKEN",
 ];
 
@@ -79,7 +78,6 @@ function generateSecrets() {
     GLITCHTIP_SECRET_KEY: randomSecret(32),
     GLITCHTIP_POSTGRES_PASSWORD: randomPassword(24),
     GLITCHTIP_ANDROID_PUBLIC_KEY: randomHexKey(16),
-    GLITCHTIP_DESKTOP_PUBLIC_KEY: randomHexKey(16),
     GLITCHTIP_AUTH_TOKEN: randomHexKey(32),
   };
 }
@@ -161,7 +159,6 @@ function main() {
   console.log("");
   console.log("Next:");
   console.log("  docker compose up -d --build");
-  console.log("  cd apps/desktop && npm run dev   # picks up ANON_KEY + GlitchTip DSN from .env");
   console.log("  Android release: assembleRelease reads GlitchTip DSN from root .env");
 }
 

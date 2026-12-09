@@ -36,7 +36,8 @@ describe("auth invite routes", () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
-    vi.clearAllMocks();
+    vi.resetAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it("blocks signup with an invalid invite code", async () => {
@@ -45,7 +46,7 @@ describe("auth invite routes", () => {
     const res = await request(app).post("/auth/signup").send({
       invite_code: "bad-code",
       email: "new@example.com",
-      password: "secret123",
+      password: "Test-password-123",
       display_name: "New User",
     });
 
@@ -74,7 +75,7 @@ describe("auth invite routes", () => {
     const res = await request(app).post("/auth/signup").send({
       invite_code: " abcd-1234-efgh ",
       email: " NEW@example.com ",
-      password: "secret123",
+      password: "Test-password-123",
       display_name: " New User ",
     });
 
@@ -86,7 +87,7 @@ describe("auth invite routes", () => {
         method: "POST",
         body: JSON.stringify({
           email: "new@example.com",
-          password: "secret123",
+          password: "Test-password-123",
           email_confirm: true,
           user_metadata: { full_name: "New User" },
         }),
@@ -111,7 +112,7 @@ describe("auth invite routes", () => {
     const res = await request(app).post("/auth/signup").send({
       invite_code: "ABCD1234EFGH",
       email: "used@example.com",
-      password: "secret123",
+      password: "Test-password-123",
     });
 
     expect(res.status).toBe(400);
@@ -160,7 +161,8 @@ describe("password recovery routes", () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
-    vi.clearAllMocks();
+    vi.resetAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it("returns generic success even when GoTrue rejects recovery", async () => {
@@ -185,7 +187,7 @@ describe("password recovery routes", () => {
   it("rejects password update without a recovery token", async () => {
     const res = await request(app)
       .post("/auth/password/update")
-      .send({ password: "secret123" });
+      .send({ password: "Test-password-123" });
 
     expect(res.status).toBe(400);
     expect(res.body.error).toBe("access_token and password required");
@@ -203,7 +205,7 @@ describe("password recovery routes", () => {
 
     const res = await request(app)
       .post("/auth/password/update")
-      .send({ access_token: "recovery-token", password: "secret123" });
+      .send({ access_token: "recovery-token", password: "Test-password-123" });
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ updated: true });
@@ -211,7 +213,7 @@ describe("password recovery routes", () => {
       "http://auth:9999/user",
       expect.objectContaining({
         method: "PUT",
-        body: JSON.stringify({ password: "secret123" }),
+        body: JSON.stringify({ password: "Test-password-123" }),
       }),
     );
   });
@@ -228,7 +230,7 @@ describe("password recovery routes", () => {
 
     const res = await request(app)
       .post("/auth/password/update")
-      .send({ access_token: "bad-token", password: "secret123" });
+      .send({ access_token: "bad-token", password: "Test-password-123" });
 
     expect(res.status).toBe(401);
     expect(res.body.error).toBe("Invalid recovery token");
@@ -257,7 +259,7 @@ describe("password recovery routes", () => {
     const res = await request(app)
       .post("/auth/password")
       .set("Authorization", `Bearer ${makeToken("user-1")}`)
-      .send({ current_password: "old-secret", password: "secret123" });
+      .send({ current_password: "old-secret", password: "Test-password-123" });
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ updated: true });
@@ -284,7 +286,7 @@ describe("password recovery routes", () => {
     const res = await request(app)
       .post("/auth/password")
       .set("Authorization", `Bearer ${makeToken("user-1")}`)
-      .send({ current_password: "wrong", password: "secret123" });
+      .send({ current_password: "wrong", password: "Test-password-123" });
 
     expect(res.status).toBe(401);
     expect(res.body.error).toBe("Current password is incorrect");
@@ -293,7 +295,7 @@ describe("password recovery routes", () => {
   it("requires auth for authenticated password change", async () => {
     const res = await request(app)
       .post("/auth/password")
-      .send({ current_password: "old", password: "secret123" });
+      .send({ current_password: "old", password: "Test-password-123" });
 
     expect(res.status).toBe(401);
   });

@@ -28,7 +28,8 @@ describe("API routes", () => {
   });
 
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.restoreAllMocks();
+    vi.resetAllMocks();
   });
 
   it("GET /health returns ok", async () => {
@@ -81,14 +82,14 @@ describe("API routes", () => {
     const res = await request(app)
       .post("/downloads/sign")
       .set("Authorization", `Bearer ${token}`)
-      .send({ track_ids: ["t1"] });
+      .send({ track_ids: ["11111111-1111-4111-8111-111111111111"] });
 
     expect(res.status).toBe(401);
   });
 
   it("POST /downloads/sign returns storage signed urls", async () => {
     vi.mocked(mockPool.query).mockResolvedValueOnce({
-      rows: [{ track_id: "t1", storage_path: "music/a/audio/1.mp3" }],
+      rows: [{ track_id: "11111111-1111-4111-8111-111111111111", storage_path: "music/a/audio/1.mp3" }],
     } as never);
     vi.spyOn(storageSign, "signStoragePaths").mockResolvedValue(
       new Map([["music/a/audio/1.mp3", "http://localhost:8000/storage/v1/object/sign/content/music/a/audio/1.mp3?token=x"]]),
@@ -97,7 +98,7 @@ describe("API routes", () => {
     const res = await request(app)
       .post("/downloads/sign")
       .set("Authorization", `Bearer ${makeToken("user-1")}`)
-      .send({ track_ids: ["t1"] });
+      .send({ track_ids: ["11111111-1111-4111-8111-111111111111"] });
 
     expect(res.status).toBe(200);
     expect(res.body.urls).toHaveLength(1);
@@ -137,111 +138,4 @@ describe("API routes", () => {
     ]);
   });
 
-  it("PUT /progress/audiobooks returns updated progress", async () => {
-    vi.mocked(mockPool.query)
-      .mockResolvedValueOnce({ rows: [{ content_type: "audiobook" }] } as never)
-      .mockResolvedValueOnce({ rows: [{ "?column?": 1 }] } as never)
-      .mockResolvedValueOnce({ rows: [] } as never)
-      .mockResolvedValueOnce({
-        rows: [
-          {
-            book_id: "book-1",
-            track_id: "track-1",
-            position_ms: 100,
-            updated_at: "2024-06-01T00:00:00Z",
-          },
-        ],
-      } as never);
-
-    const res = await request(app)
-      .put("/progress/audiobooks/book-1")
-      .set("Authorization", `Bearer ${makeToken("user-1")}`)
-      .send({
-        track_id: "track-1",
-        position_ms: 100,
-        updated_at: "2024-06-01T00:00:00Z",
-      });
-
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({
-      progress: {
-        book_id: "book-1",
-        track_id: "track-1",
-        position_ms: 100,
-        updated_at: "2024-06-01T00:00:00Z",
-      },
-    });
-  });
-
-  it("PUT /progress/audiobooks returns server winner for stale writes", async () => {
-    vi.mocked(mockPool.query)
-      .mockResolvedValueOnce({ rows: [{ content_type: "audiobook" }] } as never)
-      .mockResolvedValueOnce({ rows: [{ "?column?": 1 }] } as never)
-      .mockResolvedValueOnce({
-        rows: [
-          {
-            book_id: "book-1",
-            track_id: "track-newer",
-            position_ms: 500,
-            updated_at: "2024-06-01T00:00:00Z",
-          },
-        ],
-      } as never);
-
-    const res = await request(app)
-      .put("/progress/audiobooks/book-1")
-      .set("Authorization", `Bearer ${makeToken("user-1")}`)
-      .send({
-        track_id: "track-old",
-        position_ms: 100,
-        updated_at: "2024-01-01T00:00:00Z",
-      });
-
-    expect(res.status).toBe(200);
-    expect(res.body).toEqual({
-      skipped: true,
-      progress: {
-        book_id: "book-1",
-        track_id: "track-newer",
-        position_ms: 500,
-        updated_at: "2024-06-01T00:00:00Z",
-      },
-    });
-    expect(vi.mocked(mockPool.query)).toHaveBeenCalledTimes(3);
-  });
-
-  it("PUT /progress/audiobooks rejects music content", async () => {
-    vi.mocked(mockPool.query).mockResolvedValueOnce({
-      rows: [{ content_type: "music" }],
-    } as never);
-
-    const res = await request(app)
-      .put("/progress/audiobooks/book-1")
-      .set("Authorization", `Bearer ${makeToken("user-1")}`)
-      .send({
-        track_id: "t1",
-        position_ms: 100,
-        updated_at: new Date().toISOString(),
-      });
-
-    expect(res.status).toBe(400);
-  });
-
-  it("PUT /progress/audiobooks rejects track not in book", async () => {
-    vi.mocked(mockPool.query)
-      .mockResolvedValueOnce({ rows: [{ content_type: "audiobook" }] } as never)
-      .mockResolvedValueOnce({ rows: [] } as never);
-
-    const res = await request(app)
-      .put("/progress/audiobooks/book-1")
-      .set("Authorization", `Bearer ${makeToken("user-1")}`)
-      .send({
-        track_id: "t-other",
-        position_ms: 100,
-        updated_at: new Date().toISOString(),
-      });
-
-    expect(res.status).toBe(400);
-    expect(res.body.error).toBe("track_id does not belong to book");
-  });
 });

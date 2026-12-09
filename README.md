@@ -3,13 +3,12 @@
 Текущее состояние проекта, архитектурные решения и история этапов разработки собраны в
 [`PROJECT_STATUS.md`](PROJECT_STATUS.md) и тематических файлах [`docs/status/`](docs/status/).
 
-Offline-first cross-platform media player for audiobooks and music.
+Offline-first Android media player for audiobooks and music.
 
 - **Android** — Kotlin, Jetpack Compose, Media3, Room
-- **Desktop** — Electron, React (Windows / macOS)
 - **Backend** — Self-hosted Supabase (Auth, Realtime, Storage, Studio) + catalog indexer
 
-See [AGENTS.md](AGENTS.md) for architecture rules, code style, and TDD workflow.
+See [AGENTS.md](AGENTS.md) for architecture rules, code style, and execution policy.
 
 ## Features
 
@@ -18,7 +17,6 @@ See [AGENTS.md](AGENTS.md) for architecture rules, code style, and TDD workflow.
 - Audiobook progress sync across devices (authenticated, Realtime push + REST)
 - Music — local playback only, no server progress sync
 - Cycle auto-advance: track → next track → next book in cycle
-- Desktop tray-first lifecycle (close/minimize → tray, quit via tray menu)
 - Studio upload → Storage bucket → indexer → available in apps
 
 ## Quick start
@@ -89,8 +87,6 @@ Studio (HTTP basic auth at http://localhost:8000/studio):
 Landing download files live in `docker/landing/public/downloads/` and are served from the public root:
 
 - `tonezen-android.apk` -> `http://localhost:8000/downloads/tonezen-android.apk`
-- `tonezen-windows.exe` -> `http://localhost:8000/downloads/tonezen-windows.exe`
-- `tonezen-macos.dmg` -> `http://localhost:8000/downloads/tonezen-macos.dmg`
 
 The binaries are git-ignored; keep the names stable so the landing buttons continue to work.
 
@@ -110,24 +106,9 @@ make postgres-import ARCHIVE=backups/tonezen-postgres-....tar.gz
 
 Audio files live in Beget S3 — back up via Beget panel or `aws s3 sync` / rclone (same bucket for dev and prod).
 
-### Desktop
+### Android
 
-One-time setup — use the **root** `.env` (same file as backend):
-
-```bash
-cp .env.example .env   # from repo root, edit TONEZEN_BASE_URL once
-cd apps/desktop
-npm install
-npm run dev
-```
-
-The desktop app auto-loads `.env` from:
-
-1. `apps/desktop/.env` (local overrides)
-2. repo root `.env` (recommended)
-3. `.env` next to the packaged executable (production builds)
-
-**Android** — release builds read `TONEZEN_BASE_URL` / GlitchTip keys from root `.env` into `BuildConfig` (keep `BASE_URL` / `SUPABASE_ANON_KEY` in `build.gradle.kts` aligned with prod).
+Release builds read `TONEZEN_BASE_URL` / GlitchTip keys from root `.env` into `BuildConfig` (keep `BASE_URL` / `SUPABASE_ANON_KEY` in `build.gradle.kts` aligned with prod).
 
 For UI work without full reinstalls, see [apps/android/DEV.md](apps/android/DEV.md) (Compose Preview + Live Edit).
 
@@ -150,14 +131,14 @@ Indexer runs automatically as a container (rescans storage every 60 seconds).
 Self-hosted GlitchTip is part of `docker compose` (zero-touch):
 
 1. `node scripts/gen-env.mjs` generates `GLITCHTIP_*` secrets (public keys, auth token, DB password).
-2. `docker compose up -d` runs migrate + **`glitchtip-seed`** (admin from `ADMIN_*`, org `tonezen`, projects android/desktop, fixed DSN keys).
+2. `docker compose up -d` runs migrate + **`glitchtip-seed`** (admin from `ADMIN_*`, org `tonezen`, Android project, fixed DSN keys).
 3. Release/bump builds read the same root `.env` and embed DSNs — no manual project creation in the UI.
 
 - **View errors:** `https://<TONEZEN_BASE_URL>/glitchtip` — login with `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
-- **DSN shape:** `https://<PUBLIC_KEY>@<host>/glitchtip/<PROJECT_ID>` (Android=`1`, Desktop=`2`, hardcoded).
+- **DSN shape:** `https://<PUBLIC_KEY>@<host>/glitchtip/<PROJECT_ID>` (Android=`1`, fixed).
 - Keep the same `GLITCHTIP_*_PUBLIC_KEY` / `GLITCHTIP_AUTH_TOKEN` on the VPS and on the machine that builds clients.
-- After a release build, run `node scripts/collect-release-symbols.mjs` — mapping / source maps land in `docker/landing/public/downloads/` next to the APK/EXE/DMG. FTP that folder to prod with the apps (landing does not link the symbol files).
-- Optional later: ingest into GlitchTip with `node scripts/upload-android-proguard.mjs` / `cd apps/desktop && npm run upload:glitchtip-sourcemaps` (needs `CLIENT_MAX_BODY_SIZE=40m` on the reverse proxy).
+- After a release build, run `node scripts/collect-release-symbols.mjs` — mapping files land in `docker/landing/public/downloads/` next to the APK. FTP that folder to prod with the apps (landing does not link the symbol files).
+- Optional symbol upload: `node scripts/upload-android-proguard.mjs` (requires `CLIENT_MAX_BODY_SIZE=40m` on the reverse proxy).
 - Reverse proxy in front of Kong: `FULL_PROXY=1` so `/glitchtip` is not 403.
 - Do not point SDKs at `*.sentry.io` (data stays on your host).
 
@@ -167,7 +148,6 @@ Self-hosted GlitchTip is part of `docker compose` (zero-touch):
 tonezen/
 ├── AGENTS.md
 ├── apps/android/          # Kotlin Android app
-├── apps/desktop/          # Electron desktop app
 ├── backend/
 │   ├── api/               # REST API (catalog, signed URLs, progress)
 │   ├── indexer/           # storage bucket scanner
@@ -182,10 +162,10 @@ tonezen/
 ## Testing
 
 ```bash
-make test                 # indexer + api + desktop
+make test                 # backend + landing + tooling
 ```
 
-TDD is required for domain logic, indexer parsers, and API handlers. See AGENTS.md.
+Tests and verification commands run only when explicitly requested. See AGENTS.md.
 
 ## Production deployment
 
@@ -195,17 +175,11 @@ TDD is required for domain logic, indexer parsers, and API handlers. See AGENTS.
 4. (Optional) Restore Postgres from another server: `make postgres-import` with archive from export on the source host.
 5. Upload content via Studio (Storage → bucket `content`) — or reuse existing files in the shared S3 bucket.
 6. Sign in to the app with `ADMIN_EMAIL` / `ADMIN_PASSWORD`; same credentials open crash UI at `/glitchtip`.
-7. Build clients from the same root `.env` (desktop `prepare-client-env` / Android Gradle reads GlitchTip DSN automatically).
+7. Build Android from the same root `.env` (Gradle reads GlitchTip DSN automatically).
 
 For manual migration run (dev): `make db-migrate`.
 
 ### Client configuration
-
-**Desktop** — set once in root `.env`:
-
-- `TONEZEN_BASE_URL` — same as in root `.env` (e.g. `https://your.domain`)
-- `ANON_KEY` — read automatically from root `.env` when running desktop dev
-- `GLITCHTIP_DESKTOP_PUBLIC_KEY` — baked into release via `prepare-client-env.mjs` (project id `2` is fixed in code)
 
 **Android** — `assembleRelease` reads the same root `.env` and sets `BuildConfig.GLITCHTIP_DSN` (empty key ⇒ reporting off).
 
@@ -226,9 +200,7 @@ SHA-256 `9972f91e38540e1c8367fca4fd84ad53b4a741fedc33fe39741b9cdce7b0d98b`.
 Use that same key for compatible updates; generating another debug/release key breaks upgrades.
 After building, use Android SDK `apksigner verify --print-certs` to confirm the APK signer.
 
-API paths (`/api/v1`, `/auth/v1`, …) are hardcoded in client apps.
-
-Then `cd apps/desktop && npm run dev` — no manual `set`/`export` needed.
+API paths (`/api/v1`, `/auth/v1`, …) are hardcoded in the Android app.
 
 ### Security checklist
 

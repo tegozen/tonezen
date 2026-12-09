@@ -10,4 +10,3 @@ Always apply these rules.
 - Client playback UX follows [`docs/client-user-flows.md`](../../docs/client-user-flows.md).
 - Audiobook progress syncs; music progress is local only.
 - Expired JWT while offline does not log the user out; refresh only when online.
-- Desktop close/minimize hides to tray; quit only through the tray menu.

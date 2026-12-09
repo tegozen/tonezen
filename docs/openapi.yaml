@@ -380,6 +380,7 @@ paths:
       summary: Upsert audiobook progress (CAS by revision)
       description: |
         Requires `base_revision` matching the current server revision (0 when no row exists).
+        Concurrent first writes return 409 with the winning server snapshot for the losing request.
         On mismatch returns 409 with the current progress. Client wall-clock is not used for conflict resolution.
       parameters:
         - name: bookId
