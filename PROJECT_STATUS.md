@@ -2,6 +2,14 @@
 
 Last updated: 2026-12-09. Current client version: 0.26.1 (release build pending).
 
+Recovery priority: the user reports total loss of the backend/S3 datacenter. The phone retains app
+data in 0.26.0 (code 47), but only its APK has been copied; books, catalog and progress have NOT been
+backed up. Recovery waits for the original signing key on another computer. Do not clear, uninstall,
+upgrade, or point the app at an empty backend. See status 004 for evidence and the recovery handoff.
+Agreed next work: recover phone data, restore the service, then migrate to Expo/React Native without
+custom native modules; Nearby is excluded from that future client. See the
+[recovery and Expo plan](docs/recovery-and-expo-plan.md).
+
 Tonezen is an offline-first audiobook and music player with an Android client, a self-hosted
 Supabase stack, an Express API, and a catalog indexer. Audiobook progress synchronizes between devices;
 music progress remains local. The current worktree makes Android cached startup independent of network

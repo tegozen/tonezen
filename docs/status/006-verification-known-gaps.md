@@ -2,6 +2,11 @@
 
 Last status update: 2026-12-09.
 
+- Recovery priority: backend/S3 datacenter loss is user-reported. ADB confirmed the surviving phone
+  runs 0.26.0 (code 47); only the installed APK was pulled and hashed. Private audio/catalog/progress
+  remain unextracted and unverified. Signing key is expected on another computer, not confirmed
+  available; no recovery update was built or installed. See status 004 before resuming recovery.
+
 - Current declared client version is 0.26.1 (Android code 48). Migration 060 records its Russian release
   notes but has not been applied. Release builds, tag creation, and publication were deferred by the user.
 - Android cold-start and music-cache changes are source-only. No build, lint, tests, or runtime/device

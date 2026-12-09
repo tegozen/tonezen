@@ -1,5 +1,16 @@
 # 900 — Development log
 
+- 2026-12-09: Recorded the agreed recovery roadmap: find the original signing key and export phone
+  data, restore backend/storage with independently verified backups, then migrate to Expo/React Native.
+  Target client uses ready-made native packages with TypeScript app code; Nearby will not be ported.
+  RNTP V5 remains a candidate for personal use; exact compatibility and distribution terms require
+  review against selected versions/scope. Planning only: no builds, installations, or deployments.
+
+- 2026-12-09: Recorded user-reported backend/S3 datacenter loss and phone recovery handoff. ADB confirmed
+  Android 16 / Tonezen 0.26.0 (47); private data extraction is blocked by release sandbox access. Saved
+  installed APK plus SHA-256 outside Git; no audio/database/progress extracted. Original signing key
+  is expected on another computer; recovery build/install remains unapproved and unperformed.
+
 - 2026-12-09: With test edits/runs authorized, replaced stale API LWW expectations with CAS coverage,
   added mocked concurrent-insert/409 route regression, and fixed password/UUID fixtures and mock resets.
   Passed API 68, indexer 52, Storage paths 10, release migrations 5, plus EOL/landing/bump checks.
