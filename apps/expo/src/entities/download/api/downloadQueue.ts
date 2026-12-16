@@ -28,12 +28,30 @@ function settle(id: string, uri?: string, error?: Error) {
   }
   waiters.delete(id);
 }
-export async function localFile(id: string): Promise<string | undefined> {
+const supportedAudioExtensions = new Set(['mp3', 'm4a', 'aac', 'wav', 'flac', 'ogg', 'opus']);
+
+function audioExtension(filename: string): string {
+  const extension = filename.split('.').pop()?.toLowerCase() ?? '';
+  return supportedAudioExtensions.has(extension) ? extension : 'mp3';
+}
+
+export async function localFile(id: string, filename?: string): Promise<string | undefined> {
   const row = (await listDownloads()).find((item) => item.id === id);
-  return row?.state === 'done' && new File(row.uri).exists ? row.uri : undefined;
+  if (row?.state !== 'done') return undefined;
+  const file = new File(row.uri);
+  if (!file.exists) return undefined;
+  // Old downloads were saved as .audio regardless of format. Restore the
+  // original extension before handing local URLs to the native media player.
+  if (filename && row.uri.endsWith('.audio')) {
+    const updated = new File(row.uri.slice(0, -'audio'.length) + audioExtension(filename));
+    await file.move(updated);
+    await saveDownload({ ...row, uri: updated.uri });
+    return updated.uri;
+  }
+  return row.uri;
 }
 export async function enqueue(track: DownloadableTrack, rank: number): Promise<void> {
-  if (await localFile(track.id)) return;
+  if (await localFile(track.id, track.filename)) return;
   const network = await NetInfo.fetch();
   if (!network.isConnected || network.isInternetReachable === false) {
     if (rank === priority.USER) throw new Error('Нет сети');
@@ -52,7 +70,7 @@ export async function enqueue(track: DownloadableTrack, rank: number): Promise<v
     title: track.title ?? track.filename,
     state: 'queued',
     priority: rank,
-    uri: new File(directory, track.id + '.audio').uri,
+    uri: new File(directory, `${track.id}.${audioExtension(track.filename)}`).uri,
     bytes: 0,
     total: 0,
     attempt: 0,
@@ -60,13 +78,13 @@ export async function enqueue(track: DownloadableTrack, rank: number): Promise<v
   await pump();
 }
 export async function awaitFile(track: DownloadableTrack): Promise<string> {
-  const uri = await localFile(track.id);
+  const uri = await localFile(track.id, track.filename);
   if (uri) return uri;
   const network = await NetInfo.fetch();
   if (!network.isConnected || network.isInternetReachable === false)
     throw new Error('Нет сети. Глава не скачана.');
   await enqueue(track, priority.PLAY);
-  const now = await localFile(track.id);
+  const now = await localFile(track.id, track.filename);
   if (now) return now;
   const current = (await listDownloads()).find((row) => row.id === track.id);
   if (current?.state === 'error') throw new Error(current.error ?? 'Ошибка загрузки');

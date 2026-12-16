@@ -32,7 +32,7 @@ async function start(
     if (!track) throw new Error('Глава отсутствует в каталоге');
     let uri: string;
     try {
-      uri = (await localFile(track.id)) ?? (await awaitFile(track));
+      uri = (await localFile(track.id, track.filename)) ?? (await awaitFile(track));
     } catch (error) {
       if (plan.music && allowSkip && index + 1 < plan.ids.length) {
         positionMs = 0;

@@ -23,7 +23,8 @@ TrackPlayer.registerPlaybackSession(() => {
       }
     }
   });
-  TrackPlayer.addEventListener(Event.PlaybackError, () => {
+  TrackPlayer.addEventListener(Event.PlaybackError, ({ code, message }) => {
+    console.warn('[Tonezen playback error]', code, message);
     playbackError('Не удалось воспроизвести аудиофайл');
     return persistPosition();
   });

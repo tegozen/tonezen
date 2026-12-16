@@ -11,7 +11,7 @@ export function NavigationGate() {
   useEffect(() => {
     if (!ready) return;
     if (!session && segments[0] !== 'auth') router.replace('/auth');
-    if (session && (segments[0] === 'auth' || !segments.length)) router.replace('/(tabs)/books');
+    if (session && (segments[0] === 'auth' || !segments.length)) router.replace('/(tabs)/music');
   }, [session, ready, segments]);
   useEffect(() => {
     if (!ready || !owner) return;
