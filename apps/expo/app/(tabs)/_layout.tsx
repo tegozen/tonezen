@@ -17,7 +17,7 @@ export default function TabsLayout() {
     <Tabs
       tabBar={(props) => (
         <View style={{ backgroundColor: colors.surface, flexShrink: 0 }}>
-          <MiniPlayer />
+          {props.state.routes[props.state.index]?.name !== 'music' ? <MiniPlayer /> : null}
           <BottomTabBar {...props} />
         </View>
       )}

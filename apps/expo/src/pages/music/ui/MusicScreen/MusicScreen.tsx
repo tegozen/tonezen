@@ -1,43 +1,40 @@
-import { useAction, requestRefresh } from '@/shared/lib';
+import { useMemo } from 'react';
+import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useActiveMediaItem, useIsPlaying } from '@rntp/player';
-import { FlashList } from '@shopify/flash-list';
-import { useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import Slider from '@react-native-community/slider';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useActiveMediaItem, useIsPlaying, useProgress } from '@rntp/player';
+import { useTheme, spacing, radius } from '@/shared/theme';
+import { useAction, formatTime, requestRefresh } from '@/shared/lib';
 import { useCatalog, useWave } from '@/entities/library/index.runtime';
-import {
-  useDownloads,
-  enqueue,
-  priority,
-  controlDownload,
-} from '@/entities/download/index.runtime';
-import { playQueue, pause, resume } from '@/features/playback/index.runtime';
-import {
-  Button,
-  TrackRow,
-  ScreenHeader,
-  MediaCover,
-  IconButton,
-  ProgressLine,
-  useUi,
-} from '@/shared/ui';
+import { useDownloads, enqueue, priority } from '@/entities/download/index.runtime';
+import { playQueue, pause, resume, advance, seekTo } from '@/features/playback/index.runtime';
+import { ActionMenu, IconButton, ScreenHeader, useUi } from '@/shared/ui';
+import { PlaybackVisualizer } from './PlaybackVisualizer';
+
 export default function MusicScreen() {
   const ui = useUi();
+  const { colors, artwork } = useTheme();
   const current = useActiveMediaItem();
   const playing = useIsPlaying();
+  const progress = useProgress();
   const { data: catalog, isPending } = useCatalog();
   const { data: downloads } = useDownloads();
   const action = useAction();
-  const [expanded, setExpanded] = useState(false);
+
   const tracks = useMemo(() => {
-    const books = new Set(catalog?.albums.map((book) => book.id));
-    return (catalog?.tracks ?? []).filter((track) => books.has(track.book_id));
+    const albums = new Set(catalog?.albums.map((album) => album.id));
+    return (catalog?.tracks ?? []).filter((track) => albums.has(track.book_id));
   }, [catalog]);
   const wave = useWave(catalog).data ?? [];
   const downloaded = tracks.filter((track) =>
     downloads?.some((row) => row.id === track.id && row.state === 'done'),
   ).length;
   const isCurrentMusic = tracks.some((track) => track.id === current?.mediaId);
+  const featured = isCurrentMusic ? current : wave[0];
+  const duration = isCurrentMusic ? progress.duration : (wave[0]?.duration_ms ?? 0) / 1000;
+  const position = isCurrentMusic ? progress.position : 0;
+
   const playWave = () =>
     action.mutate(() =>
       isCurrentMusic
@@ -52,126 +49,128 @@ export default function MusicScreen() {
             true,
           ),
     );
+
+  const downloadAll = () =>
+    action.mutate(async () => {
+      for (const track of tracks) {
+        if (!downloads?.some((row) => row.id === track.id && row.state === 'done'))
+          await enqueue(track, priority.USER);
+      }
+    });
+
   return (
     <SafeAreaView edges={['top']} style={ui.screen}>
-      <ScreenHeader title="Музыка" />
-      <FlashList
-        contentInsetAdjustmentBehavior="never"
-        data={expanded ? tracks : []}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={ui.content}
-        refreshing={action.isPending}
-        onRefresh={() => action.mutate(requestRefresh)}
-        ListHeaderComponent={
-          <View style={ui.stack}>
-            {tracks.length ? (
-              <>
-                <View style={{ borderRadius: 20, overflow: 'hidden' }}>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Включить мою волну"
-                    onPress={playWave}
-                  >
-                    <MediaCover title="Моя волна" music style={{ aspectRatio: 1.15 }} />
-                  </Pressable>
-                  <View pointerEvents="none" style={{ position: 'absolute', top: 20, left: 20 }}>
-                    <Text style={ui.title}>Моя волна</Text>
-                    <Text style={ui.muted}>{tracks.length} треков доступно</Text>
-                  </View>
-                  <View
-                    style={{
-                      position: 'absolute',
-                      bottom: 20,
-                      left: 20,
-                      right: 20,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 12,
-                    }}
-                  >
-                    <View pointerEvents="none" style={ui.grow}>
-                      <Text numberOfLines={1} style={ui.heading}>
-                        {isCurrentMusic ? current?.title : wave[0]?.title}
-                      </Text>
-                      <Text numberOfLines={1} style={ui.muted}>
-                        {isCurrentMusic ? current?.artist : wave[0]?.artist}
-                      </Text>
-                    </View>
-                    <IconButton
-                      filled
-                      size={56}
-                      icon={isCurrentMusic && playing ? 'pause' : 'play'}
-                      label={isCurrentMusic && playing ? 'Пауза' : 'Воспроизвести'}
-                      onPress={playWave}
-                      disabled={action.isPending || !wave.length}
-                    />
-                  </View>
-                </View>
-                <View style={ui.card}>
-                  <Button
-                    secondary
-                    title={
-                      downloaded === tracks.length ? 'Вся музыка скачана' : 'Скачать всю музыку'
-                    }
-                    disabled={downloaded === tracks.length || action.isPending}
-                    onPress={() =>
-                      action.mutate(async () => {
-                        for (const track of tracks)
-                          if (
-                            !downloads?.some((row) => row.id === track.id && row.state === 'done')
-                          )
-                            await enqueue(track, priority.USER);
-                      })
-                    }
-                  />
-                  <Text style={ui.muted}>
-                    {downloaded} из {tracks.length}
-                  </Text>
-                  <ProgressLine percent={(downloaded / tracks.length) * 100} />
-                </View>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ expanded }}
-                  onPress={() => setExpanded(!expanded)}
-                  style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    paddingVertical: 12,
-                  }}
-                >
-                  <Text style={ui.heading}>Все треки</Text>
-                  <Text style={ui.muted}>
-                    {expanded ? '−' : '+'} {tracks.length}
-                  </Text>
-                </Pressable>
-              </>
-            ) : (
-              <Text style={ui.muted}>
-                {isPending ? 'Загрузка библиотеки…' : 'Музыки пока нет. Обновите библиотеку.'}
-              </Text>
-            )}
-          </View>
-        }
-        renderItem={({ item, index }) => (
-          <TrackRow
-            track={item}
-            active={item.id === current?.mediaId}
-            download={downloads?.find((row) => row.id === item.id)}
-            onPlay={() =>
-              action.mutate(() =>
-                playQueue(
-                  tracks.map((track) => track.id),
-                  index,
-                  0,
-                  true,
-                ),
-              )
-            }
-            onDownload={() => action.mutate(() => enqueue(item, priority.USER))}
-            onRemove={() => action.mutate(() => controlDownload(item.id, 'remove'))}
+      <ScreenHeader
+        title="Музыка"
+        trailing={
+          <ActionMenu
+            label="Действия с музыкой"
+            actions={[
+              {
+                title:
+                  downloaded === tracks.length && tracks.length
+                    ? 'Вся музыка скачана'
+                    : 'Скачать все треки',
+                disabled: !tracks.length || downloaded === tracks.length || action.isPending,
+                onPress: downloadAll,
+              },
+              { title: 'Обновить библиотеку', onPress: () => action.mutate(requestRefresh) },
+            ]}
           />
-        )}
+        }
       />
+      <ScrollView
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingHorizontal: spacing.md,
+          paddingTop: spacing.md,
+          paddingBottom: spacing.md,
+          gap: spacing.md,
+        }}
+        contentInsetAdjustmentBehavior="never"
+      >
+        <View style={{ flex: 1, minHeight: 250, borderRadius: radius.sheet, overflow: 'hidden' }}>
+          <LinearGradient
+            colors={artwork.music}
+            style={{
+              flex: 1,
+              alignItems: 'center',
+              justifyContent: 'center',
+              paddingHorizontal: spacing.lg,
+            }}
+          >
+            <PlaybackVisualizer playing={isCurrentMusic && playing} />
+            <Text
+              style={{
+                color: colors.muted,
+                fontSize: 11,
+                fontWeight: '600',
+                letterSpacing: 2,
+                textTransform: 'uppercase',
+                marginTop: spacing.lg,
+              }}
+            >
+              {isCurrentMusic ? 'Сейчас играет' : 'Моя волна'}
+            </Text>
+          </LinearGradient>
+        </View>
+        <View style={{ gap: spacing.xs, alignItems: 'center', paddingHorizontal: spacing.sm }}>
+          <Text numberOfLines={2} style={[ui.title, { textAlign: 'center' }]}>
+            {featured?.title ?? (isPending ? 'Загрузка библиотеки…' : 'Музыка не найдена')}
+          </Text>
+          <Text numberOfLines={1} style={ui.muted}>
+            {featured?.artist || 'Tonezen · Моя волна'}
+          </Text>
+        </View>
+        <View style={{ gap: spacing.xs }}>
+          <Slider
+            accessibilityLabel="Позиция воспроизведения"
+            disabled={!isCurrentMusic || !duration}
+            minimumValue={0}
+            maximumValue={Math.max(1, duration)}
+            value={position}
+            minimumTrackTintColor={colors.accent}
+            maximumTrackTintColor={colors.border}
+            thumbTintColor={colors.accent}
+            onSlidingComplete={(seconds) => action.mutate(() => seekTo(seconds))}
+          />
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Text style={ui.muted}>{formatTime(position)}</Text>
+            <Text style={ui.muted}>{formatTime(duration)}</Text>
+          </View>
+        </View>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'center',
+            alignItems: 'center',
+            gap: spacing.lg,
+          }}
+        >
+          <IconButton
+            icon="play-skip-back"
+            label="Предыдущий трек"
+            size={52}
+            disabled={!isCurrentMusic || action.isPending}
+            onPress={() => action.mutate(() => advance(-1))}
+          />
+          <IconButton
+            filled
+            size={72}
+            icon={isCurrentMusic && playing ? 'pause' : 'play'}
+            label={isCurrentMusic && playing ? 'Пауза' : 'Воспроизвести'}
+            onPress={playWave}
+            disabled={action.isPending || !wave.length}
+          />
+          <IconButton
+            icon="play-skip-forward"
+            label="Следующий трек"
+            size={52}
+            disabled={!isCurrentMusic || action.isPending}
+            onPress={() => action.mutate(() => advance())}
+          />
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
