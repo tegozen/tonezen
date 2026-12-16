@@ -15,7 +15,15 @@ import {
   controlDownload,
 } from '@/entities/download/index.runtime';
 import { activeOwner } from '@/shared/auth';
-import { playBook, markBook, playbackDecisions, confirm } from '@/features/playback/index.runtime';
+import {
+  playBook,
+  markBook,
+  playbackDecisions,
+  confirm,
+  pause,
+  resume,
+} from '@/features/playback/index.runtime';
+import { useActiveMediaItem, useIsPlaying } from '@rntp/player';
 import { Button, TrackRow, ActionMenu, useUi } from '@/shared/ui';
 export default function BookScreen() {
   const ui = useUi();
@@ -24,8 +32,11 @@ export default function BookScreen() {
   const { data: downloads } = useDownloads();
   const { data: heads } = useProgress();
   const action = useAction();
+  const current = useActiveMediaItem();
+  const playing = useIsPlaying();
   const tracks = catalog ? bookTracks(catalog, id) : [];
   const head = heads?.find((row) => row.bookId === id);
+  const active = tracks.some((track) => track.id === current?.mediaId);
   const headIndex = tracks.findIndex((track) => track.id === head?.trackId);
   const isListened =
     tracks.length > 0 &&
@@ -100,12 +111,24 @@ export default function BookScreen() {
             ) ? (
               <Button
                 title={
-                  head?.positionMs
-                    ? `Продолжить · ${tracks.find((track) => track.id === head.trackId)?.title ?? 'Глава'} · ${formatTime(head.positionMs / 1000)}`
-                    : 'Воспроизвести'
+                  active
+                    ? playing
+                      ? 'Пауза'
+                      : 'Продолжить'
+                    : head?.positionMs
+                      ? `Продолжить · ${tracks.find((track) => track.id === head.trackId)?.title ?? 'Глава'} · ${formatTime(head.positionMs / 1000)}`
+                      : 'Воспроизвести'
                 }
                 disabled={action.isPending}
-                onPress={() => action.mutate(() => playBook(catalog, id, playbackDecisions))}
+                onPress={() =>
+                  action.mutate(() =>
+                    active
+                      ? playing
+                        ? pause()
+                        : resume()
+                      : playBook(catalog, id, playbackDecisions),
+                  )
+                }
               />
             ) : null}
           </View>

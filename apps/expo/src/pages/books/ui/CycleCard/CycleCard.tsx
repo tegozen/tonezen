@@ -9,6 +9,8 @@ interface Props {
   percent: number;
   downloaded: boolean;
   disabled: boolean;
+  active: boolean;
+  playing: boolean;
   resumeLabel?: string;
   onOpen: () => void;
   onPlay: () => void;
@@ -19,6 +21,8 @@ export function CycleCard({
   percent,
   downloaded,
   disabled,
+  active,
+  playing,
   onOpen,
   onPlay,
   resumeLabel,
@@ -49,8 +53,8 @@ export function CycleCard({
         <View style={{ position: 'absolute', bottom: 8, right: 8 }}>
           <IconButton
             filled
-            icon="play"
-            label={`Воспроизвести ${title}`}
+            icon={active && playing ? 'pause' : 'play'}
+            label={active && playing ? `Приостановить ${title}` : `Воспроизвести ${title}`}
             disabled={disabled}
             onPress={onPlay}
           />

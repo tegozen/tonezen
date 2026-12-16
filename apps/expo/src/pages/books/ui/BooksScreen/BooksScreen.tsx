@@ -8,7 +8,8 @@ import { listenedPercent } from '@/entities/library';
 import { bookTracks, useCatalog, useProgress } from '@/entities/library/index.runtime';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useDownloads } from '@/entities/download/index.runtime';
-import { playCycle, playbackDecisions } from '@/features/playback/index.runtime';
+import { playCycle, playbackDecisions, pause, resume } from '@/features/playback/index.runtime';
+import { useActiveMediaItem, useIsPlaying } from '@rntp/player';
 import { Field, ScreenHeader, IconButton, useUi } from '@/shared/ui';
 export default function BooksScreen() {
   const ui = useUi();
@@ -16,6 +17,8 @@ export default function BooksScreen() {
   const downloads = useDownloads();
   const heads = useProgress();
   const action = useAction();
+  const current = useActiveMediaItem();
+  const playing = useIsPlaying();
   const params = useLocalSearchParams<{ downloaded?: string; recent?: string }>();
   const [search, setSearch] = useState('');
   const offline = params.downloaded === 'true';
@@ -128,10 +131,16 @@ export default function BooksScreen() {
               percent={percent}
               downloaded={downloaded}
               disabled={action.isPending}
+              active={tracks.some((track) => track.id === current?.mediaId)}
+              playing={playing}
               onOpen={() => router.push({ pathname: '/cycle/[id]', params: { id: item.id } })}
               onPlay={() =>
                 action.mutate(async () => {
-                  if (catalog.data) await playCycle(catalog.data, item.id, playbackDecisions);
+                  if (tracks.some((track) => track.id === current?.mediaId)) {
+                    await (playing ? pause() : resume());
+                  } else if (catalog.data) {
+                    await playCycle(catalog.data, item.id, playbackDecisions);
+                  }
                 })
               }
             />
