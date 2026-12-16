@@ -1,4 +1,4 @@
-import { useThemedStyles, spacing } from '@/shared/theme';
+import { radius, useThemedStyles } from '@/shared/theme';
 import type { ThemeDefinition } from '@/shared/theme';
 import { StyleSheet } from 'react-native';
 const createStyles = ({ colors }: ThemeDefinition) =>
@@ -6,23 +6,24 @@ const createStyles = ({ colors }: ThemeDefinition) =>
     backdrop: { flex: 1, justifyContent: 'flex-end' },
     scrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
     sheet: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      bottom: 0,
       backgroundColor: colors.surface,
-      padding: spacing.md,
-      borderTopLeftRadius: 24,
-      borderTopRightRadius: 24,
-      gap: 12,
-      maxHeight: '94%',
+      borderTopLeftRadius: radius.sheet,
+      borderTopRightRadius: radius.sheet,
+      overflow: 'hidden',
     },
-    cover: {
-      width: 168,
-      height: 168,
-      borderRadius: 24,
-      backgroundColor: colors.canvas,
+    grabber: {
+      position: 'absolute',
+      top: 4,
+      left: 0,
+      right: 0,
       alignItems: 'center',
-      justifyContent: 'center',
-      alignSelf: 'center',
+      zIndex: 1,
     },
-    initial: { fontSize: 64, fontWeight: '700', color: colors.accent },
+    handle: { width: 36, height: 4, borderRadius: 2 },
   });
 
 export const useStyles = () => useThemedStyles(createStyles);

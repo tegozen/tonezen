@@ -1,12 +1,12 @@
-import { useTheme } from '@/shared/theme';
-import { Animated, Pressable, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { spacing, useTheme } from '@/shared/theme';
+import { Animated, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { useActiveMediaItem, useIsPlaying, useProgress } from '@rntp/player';
 import { pause, resume, seekBy, seekTo, advance } from '../../model/commands';
 import { readPlan } from '../../model/plan';
 import { useAction } from '@/shared/lib';
-import { IconButton, useSheetMotion, useUi } from '@/shared/ui';
+import { IconButton, ScreenHeader, useSheetMotion } from '@/shared/ui';
 
 import { useStyles } from './styles';
 import { PlayerContent } from '../PlayerContent/PlayerContent';
@@ -15,7 +15,7 @@ interface Props {
 }
 export function NowPlaying({ onClose }: Props) {
   const styles = useStyles();
-  const ui = useUi();
+  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const item = useActiveMediaItem();
   const playing = useIsPlaying();
@@ -44,24 +44,16 @@ export function NowPlaying({ onClose }: Props) {
       />
       <Animated.View
         {...panHandlers}
-        style={[styles.sheet, { transform: [{ translateY: offset }] }]}
+        style={[styles.sheet, { top: insets.top, transform: [{ translateY: offset }] }]}
       >
-        <SafeAreaView edges={['bottom']} style={{ gap: 12 }}>
-          <View style={{ alignItems: 'center' }}>
-            <View
-              style={{ height: 4, width: 36, borderRadius: 2, backgroundColor: colors.border }}
-            />
-          </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}
-          >
-            <Text style={ui.heading}>Сейчас играет</Text>
-            <IconButton icon="chevron-down" label="Свернуть" onPress={() => dismiss()} />
-          </View>
+        <View pointerEvents="none" style={styles.grabber}>
+          <View style={[styles.handle, { backgroundColor: colors.border }]} />
+        </View>
+        <ScreenHeader
+          title="Сейчас играет"
+          trailing={<IconButton icon="chevron-down" label="Свернуть" onPress={() => dismiss()} />}
+        />
+        <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.md }}>
           <PlayerContent
             title={item?.title ?? 'Воспроизведение'}
             artist={item?.artist ?? ''}
@@ -79,7 +71,7 @@ export function NowPlaying({ onClose }: Props) {
             onPrevious={() => action.mutate(() => advance(-1))}
             onNext={() => action.mutate(() => advance())}
           />
-        </SafeAreaView>
+        </View>
       </Animated.View>
     </View>
   );

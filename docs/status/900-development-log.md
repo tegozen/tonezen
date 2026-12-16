@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Align expanded Now Playing with Music screen coordinates
+
+Top-anchored the full-height modal sheet after the device safe area, reused the Music ScreenHeader and its matching 16px content insets, and overlaid rather than stacked the grip. The common PlayerContent is unchanged, so artwork/metadata/seek/buttons now use matching screen geometry with empty bottom modal space. Universal sheet animations unchanged. Static checks and iOS Metro export passed; device-level pixel comparison pending.
+
 ## 2026-12-16 — Remove stretched modal player geometry
 
 Removed forced 92%-screen modal height and flex-stretched playback content. Both Music and Now Playing now use the same intrinsic artwork height and spacing. Preserved exactly the same sheet-opening animation on all screens; no route-specific animation. Static checks and iOS Metro export passed; visual device comparison pending.
