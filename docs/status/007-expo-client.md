@@ -73,7 +73,7 @@ The floating-field/Button/Card/Notice UI kit remains; reusable presentation comp
 
 User required form/validation errors at inputs and errors without a dedicated place in toasts. Adapted PPFMAA Toast manager/host/gesture design under shared/toast: immutable external queue, tone cards and stacked presentation, auto-dismiss, swipe-one/swipe-stack and close, deduplication, safe-area/keyboard positioning and active Modal host selection. Root and player/filter/action modals host the same queue; playback uses a UI-free events entrypoint.
 
-Added typed FormError and useFormAction. Login/signup/recovery, profile/password and Book Watch query settings bind validation/server-attributable errors to Field.error; inputs clear their relevant errors on edit and requests run only after validation. Invalid credentials/current password/invite map to their fields. Generic/network/auth errors retain toast routing. useAction and QueryCache report unplaced failures; runtime and native playback failures also enqueue toasts. Removed generic Page.error, form banners and player metadata errors; Notice now supports information only. Per-download status errors retain their own row location.
+Added typed FormError and useFormAction. Login/signup/recovery, profile/password and Book Watch query settings bind validation/server-attributable errors to Field.error; inputs clear their relevant errors on edit and requests run only after validation. Invalid credentials/current password/invite map to their fields. Generic/network/auth errors retain toast routing. useAction reports unplaced explicit-action failures; startup/account-binding and native playback failures also enqueue toasts. Automatic queries and background refresh failures remain silent. Removed generic Page.error, form banners and player metadata errors; Notice now supports information only. Per-download status errors retain their own row location.
 
 TypeScript, strict ESLint, Steiger, formatting and git diff --check passed. No tests, builds, app launches or computer-use calls for this change; toast gestures, keyboard/Modal placement and form feedback are not runtime-verified.
 
@@ -96,3 +96,7 @@ TypeScript, strict ESLint, Steiger, formatting and git diff --check passed. No t
 ## Simplified appearance settings — 2026-12-16
 
 Removed theme preview cards, palette swatches, fake sample controls, redundant per-mode selectors and current-theme caption by user correction. Appearance now contains only System/Light/Dark mode and a short explanation. The two themes and internal registry/persistence remain. TypeScript/ESLint/FSD/formatting and diff whitespace checks passed; no runtime/computer use.
+
+## Quiet background refresh — 2026-12-16
+
+Background catalog/progress/profile refresh, Realtime auth/checks, reconnect/foreground refresh and recovery checkpoints no longer feed SessionProvider error toasts. Failures retain cache/pending state and retry on existing future triggers; development logs record only the error class. Removed QueryCache-wide toast handling so automatic queries/refetches remain quiet. Explicit useAction operations (pull-to-refresh, manual sync/check, playback/download actions) still surface errors. Startup/account-binding failures remain visible. TypeScript/ESLint/FSD/formatting and diff whitespace checks passed; no tests/build/runtime/computer use.

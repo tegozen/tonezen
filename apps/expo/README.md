@@ -51,7 +51,7 @@ Use shared/notifications for local notification APIs. Importing the package root
 
 The screen composition now follows the Kotlin client: fixed library search/header, portrait cycle covers with overlay controls, header overflow for book actions, compact chapter rows, My Wave and collapsed music list, grouped downloads/profile/account and a cover-based player sheet. Existing UI-kit controls remain. The Kotlin sources were compared directly; this presentation revision passed static checks but has no visual/device verification. Computer use is disabled at the user's request.
 
-Shared toast behavior is adapted from PPFMAA (queue, tone cards, animated stack and swipe dismissal). Root/Modal hosts choose one foreground renderer and account for keyboard/safe areas. useAction handles general mutation failures, QueryCache handles query failures, and useFormAction routes FormError to input errors. Use the UI-free shared/toast/index.events entrypoint from native/headless work. Runtime feedback/gesture placement has not been verified for this revision.
+Shared toast behavior is adapted from PPFMAA (queue, tone cards, animated stack and swipe dismissal). Root/Modal hosts choose one foreground renderer and account for keyboard/safe areas. useAction handles general mutation failures, automatic queries remain silent, and useFormAction routes FormError to input errors. Use the UI-free shared/toast/index.events entrypoint from native/headless work. Runtime feedback/gesture placement has not been verified for this revision.
 
 ## Themes
 

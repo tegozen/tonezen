@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Silence background refresh failures
+
+Separated background runtime failures from visible session errors and removed global query-error toasts. Cached/pending state and existing retry triggers remain; manual actions still use error toasts. TypeScript/ESLint/FSD/formatting and diff whitespace checks passed; no tests/build/runtime/computer use.
+
 ## 2026-12-16 — Simplify appearance settings
 
 Removed redundant theme previews and per-mode selectors; kept only System/Light/Dark mode with explanation. Two default themes remain. TypeScript/ESLint/FSD/formatting and diff whitespace checks passed; no tests/build/runtime/computer use.

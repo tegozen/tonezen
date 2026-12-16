@@ -52,6 +52,11 @@ export async function startRuntime(
     if (!disposed)
       onError(error instanceof Error ? error.message : 'Не удалось обновить библиотеку');
   };
+  const backgroundFailure = (error: unknown) => {
+    // Background jobs retain cached/pending data and retry on the next trigger.
+    if (__DEV__)
+      console.warn('[Tonezen background]', error instanceof Error ? error.name : 'UnknownError');
+  };
   let unbindProfile: (() => void) | undefined;
   let channel: ReturnType<typeof client.channel> | undefined;
   function bind(next: Session | null) {
@@ -70,7 +75,7 @@ export async function startRuntime(
         if (disposed) return;
         onSession(next);
         initialized = true;
-        if (next) void client.realtime.setAuth(next.access_token).catch(report);
+        if (next) void client.realtime.setAuth(next.access_token).catch(backgroundFailure);
         if (previous === nextId) return;
         unbindProfile?.();
         if (channel) await client.removeChannel(channel);
@@ -87,24 +92,24 @@ export async function startRuntime(
                 filter: 'user_id=eq.' + nextId,
               },
               () => {
-                void refreshAll().catch(report);
+                void refreshAll().catch(backgroundFailure);
               },
             )
             .on('postgres_changes', { event: '*', schema: 'public', table: 'cycles' }, () => {
-              void refreshAll().catch(report);
+              void refreshAll().catch(backgroundFailure);
             })
             .on('postgres_changes', { event: '*', schema: 'public', table: 'books' }, () => {
-              void refreshAll().catch(report);
+              void refreshAll().catch(backgroundFailure);
             })
             .on('postgres_changes', { event: '*', schema: 'public', table: 'tracks' }, () => {
-              void refreshAll().catch(report);
+              void refreshAll().catch(backgroundFailure);
             })
             .subscribe();
           void checkBooks(nextId)
             .then(() => queryClient.invalidateQueries({ queryKey: ['watches', nextId] }))
-            .catch(report);
+            .catch(backgroundFailure);
         }
-        void refreshAll().catch(report);
+        void refreshAll().catch(backgroundFailure);
       })
       .catch(report);
   }
@@ -116,17 +121,18 @@ export async function startRuntime(
     bind(next);
   });
   const network = NetInfo.addEventListener((state) => {
-    if (state.isConnected && state.isInternetReachable !== false) void refreshAll().catch(report);
+    if (state.isConnected && state.isInternetReachable !== false)
+      void refreshAll().catch(backgroundFailure);
   });
   const app = AppState.addEventListener('change', (state) => {
-    if (state === 'active') void refreshAll().catch(report);
-    else void persistPosition().catch(report);
+    if (state === 'active') void refreshAll().catch(backgroundFailure);
+    else void persistPosition().catch(backgroundFailure);
   });
   const events = dataEvents.subscribe((kind) => {
     void queryClient.invalidateQueries({ queryKey: [kind === 'profile' ? 'profile' : 'progress'] });
-    if (kind === 'local-progress') void refreshAll().catch(report);
+    if (kind === 'local-progress') void refreshAll().catch(backgroundFailure);
   });
-  void restoreDownloads().catch(report);
+  void restoreDownloads().catch(backgroundFailure);
   return () => {
     unregisterRefresh();
     disposed = true;
