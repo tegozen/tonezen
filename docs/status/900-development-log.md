@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Route Now Playing through Expo Router
+
+Replaced nested React Native Modal with root `/now-playing` transparent-modal route following library-filter navigation. Removed the ScrollView, used a flex/viewport-adaptive layout, and made swipe/backdrop/chevron dismissal pop the route. TypeScript, ESLint, FSD, Prettier and iOS Metro export passed; tactile swipe not device-tested.
+
 ## 2026-12-16 — Fix Now Playing swipe-down dismissal
 
 Now Playing captures downward sheet gestures at the top of its scroll content, translates the sheet and closes on sufficient movement; scrolling lower content and horizontal seek remain independent. All Expo static checks and iOS Metro bundle export passed. Device pointer-gesture test remains unverified.

@@ -10,7 +10,7 @@ import {
 import { motion } from '@/shared/theme';
 import { useAction } from '@/shared/lib';
 import { pause, resume, stop } from '../../model/commands';
-import { NowPlaying } from '../NowPlaying/NowPlaying';
+import { router } from 'expo-router';
 import { IconButton, MediaCover, ProgressLine } from '@/shared/ui';
 import { useStyles } from './styles';
 
@@ -22,7 +22,6 @@ export function MiniPlayer({ swipeX }: { swipeX: Animated.Value }) {
   const paused = playbackState === PlaybackState.Ready && !playing;
   const progress = useProgress();
   const { mutate, mutateAsync, isPending } = useAction();
-  const [expanded, setExpanded] = useState(false);
   const { width } = useWindowDimensions();
   const [dismissing, setDismissing] = useState(false);
 
@@ -102,7 +101,7 @@ export function MiniPlayer({ swipeX }: { swipeX: Animated.Value }) {
           accessibilityRole="button"
           accessibilityLabel="Открыть плеер"
           style={styles.info}
-          onPress={() => setExpanded(true)}
+          onPress={() => router.push('/now-playing')}
         >
           <MediaCover
             title={item.title ?? 'Аудио'}
@@ -128,7 +127,6 @@ export function MiniPlayer({ swipeX }: { swipeX: Animated.Value }) {
       <ProgressLine
         percent={progress.duration ? (progress.position / progress.duration) * 100 : 0}
       />
-      <NowPlaying visible={expanded} onClose={() => setExpanded(false)} />
     </Animated.View>
   );
 }
