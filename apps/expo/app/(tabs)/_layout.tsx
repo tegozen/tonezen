@@ -1,4 +1,5 @@
-import { useTheme } from '@/shared/theme';
+import { radius, spacing, useTheme } from '@/shared/theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ComponentProps } from 'react';
 import { View } from 'react-native';
 import { Tabs, BottomTabBar } from 'expo-router/js-tabs';
@@ -13,12 +14,30 @@ const icons: Record<string, ComponentProps<typeof Ionicons>['name']> = {
 };
 export default function TabsLayout() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   return (
     <Tabs
       tabBar={(props) => (
-        <View style={{ backgroundColor: colors.surface, flexShrink: 0 }}>
-          <MiniPlayer />
-          <BottomTabBar {...props} />
+        <View
+          style={{
+            backgroundColor: colors.canvas,
+            paddingHorizontal: spacing.sm,
+            paddingTop: spacing.sm,
+            paddingBottom: Math.max(insets.bottom, spacing.sm),
+          }}
+        >
+          <View
+            style={{
+              backgroundColor: colors.surface,
+              borderRadius: radius.sheet,
+              borderWidth: 1,
+              borderColor: colors.border,
+              overflow: 'hidden',
+            }}
+          >
+            <MiniPlayer />
+            <BottomTabBar {...props} insets={{ ...props.insets, bottom: 0 }} />
+          </View>
         </View>
       )}
       screenOptions={({ route }) => ({
@@ -32,7 +51,8 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.muted,
         tabBarStyle: {
           backgroundColor: colors.surface,
-          borderTopColor: colors.border,
+          borderTopWidth: 0,
+          height: 56,
           paddingTop: 4,
         },
         tabBarLabelStyle: { fontSize: 11, marginTop: 0 },

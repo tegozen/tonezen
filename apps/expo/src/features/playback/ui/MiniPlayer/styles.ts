@@ -3,13 +3,16 @@ import type { ThemeDefinition } from '@/shared/theme';
 import { StyleSheet } from 'react-native';
 const createStyles = ({ colors }: ThemeDefinition) =>
   StyleSheet.create({
-    container: {
-      backgroundColor: colors.surface,
-      borderTopWidth: 1,
-      borderTopColor: colors.border,
-    },
+    container: { backgroundColor: colors.surface },
     progress: { height: 3, backgroundColor: colors.accent },
-    row: { minHeight: 68, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
+    row: {
+      minHeight: 68,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+    },
     info: {
       flex: 1,
       minWidth: 0,

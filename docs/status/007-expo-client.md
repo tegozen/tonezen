@@ -1,5 +1,9 @@
 # 007 — Expo client
 
+## Shared floating bottom chrome island — 2026-12-16
+
+The bottom tab navigator now renders MiniPlayer, progress line and tab actions in one rounded, outlined floating panel with 8px side gutters on both themes. The mini player no longer has a separate top border and leaves the common island intact when there is no active item. The tab bar's built-in bottom safe-area padding is disabled only within this custom chrome; the outer wrapper owns bottom safe-area spacing so the island remains above the home indicator and avoids an oversized empty strip inside. The layout remains within the tab navigator so nested Books/Profile screens retain the chrome and parent tab highlight. Text and playback interactions are unchanged. TypeScript, ESLint, Steiger, Prettier and whitespace checks passed; device visual/interaction confirmation remains pending.
+
 ## Persistent bottom tabs for nested routes — 2026-12-16
 
 Moved ordinary Expo detail routes into tab-owned nested stacks instead of the root stack: Books owns cycle and book details; Profile owns Account, Appearance, Storage, and New Books. Each nested stack retains the shared `StackHeader` with right-side overflow actions. The mini player is mounted once in the persistent tab bar above bottom navigation. React Navigation keeps the parent tab selected while displaying its stack screens, removing manual URL-based highlight workarounds. The root stack now contains authentication, index, and transparent filter/Book Watch settings modals only; modals continue to overlay the tab context. Updated all internal navigation targets and notification handling to the new scoped routes without changing API endpoints. TypeScript, ESLint, Steiger, formatting, git diff --check and iOS Metro export passed; interactive navigation/visual verification remains pending.
