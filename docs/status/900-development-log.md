@@ -1,5 +1,17 @@
 # 900 — Development log
 
+## 2026-12-16 — Independent Expo client implementation
+
+Replaced local prototype with Router tabs/details, catalog/music UI, native download queue and player, Auth/profile/avatar, user-scoped CAS/Realtime progress and Book Watch. Removed backup/export by user correction. Kotlin/backend/release wiring unchanged. Dependency declarations aligned with SDK 58 docs; no installs, checks, builds, app runs or releases performed. See status 007 for the acceptance boundary.
+
+## 2026-12-16 — Expo local playback and progress backup
+
+Replaced external audio URIs with permanent copies and transactional import; added media-ID-based RNTP checkpoints, local chapter confirmation, separated UI/styles, and versioned progress-only backup. Updated dependency declarations from SDK documentation. No installation, build, typecheck or device verification; complete audio/catalog backup and server integration remain pending.
+
+## 2026-12-16 — Independent Expo scaffold
+
+Added an isolated, unverified Expo prototype and adapted PPF Agent contribution practices. User abandoned data extraction in favor of screenshots/manual progress recovery. Kotlin client unchanged; no commands, installs, builds or checks performed. See status 007 for gaps.
+
 - 2026-12-09: Recorded the agreed recovery roadmap: find the original signing key and export phone
   data, restore backend/storage with independently verified backups, then migrate to Expo/React Native.
   Target client uses ready-made native packages with TypeScript app code; Nearby will not be ported.

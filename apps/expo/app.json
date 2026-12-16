@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Tonezen Expo",
+    "slug": "tonezen-expo",
+    "version": "0.1.0",
+    "android": {
+      "package": "com.tonezen.expo",
+      "permissions": [
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      "expo-notifications",
+      "@kesha-antonov/react-native-background-downloader",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Выберите изображение для аватара.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icon.png",
+          "imageWidth": 120,
+          "backgroundColor": "#020617"
+        }
+      ]
+    ],
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "tonezen-expo",
+    "experiments": {
+      "typedRoutes": true
+    },
+    "icon": "./assets/icon.png"
+  }
+}
