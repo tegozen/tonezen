@@ -5,14 +5,11 @@
     "version": "0.1.0",
     "android": {
       "package": "com.tonezen.expo",
-      "permissions": [
-        "POST_NOTIFICATIONS"
-      ]
+      "permissions": ["POST_NOTIFICATIONS"]
     },
     "plugins": [
       "expo-router",
       "expo-sqlite",
-      "expo-secure-store",
       "expo-notifications",
       "@kesha-antonov/react-native-background-downloader",
       [

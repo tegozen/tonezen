@@ -1,1 +1,1 @@
-export { default } from '../../src/screens/WatchSettingsScreen/WatchSettingsScreen';
+export { default } from '@/pages/watch-settings';

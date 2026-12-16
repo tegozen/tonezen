@@ -1,2 +1,4 @@
 import { Redirect } from 'expo-router';
-export default function Index() {return <Redirect href="/(tabs)/books"/>;}
+export default function Index() {
+  return <Redirect href="/(tabs)/books" />;
+}

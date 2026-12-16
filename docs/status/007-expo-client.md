@@ -2,23 +2,77 @@
 
 ## Current scope — 2026-12-16
 
-Independent full-client implementation under apps/expo. Keep apps/android, backend and existing release wiring unchanged. Android first, separate com.tonezen.expo package; current product design/user flows adapted to React Native. RNTP V5 accepted for personal use. No handwritten native modules, native forks, Nearby, iOS work or automatic Room migration.
+Independent full-client implementation under apps/expo. Keep apps/android, backend and existing release wiring unchanged. Android first, separate com.tonezen.expo package; current product design/user flows adapted to React Native. RNTP V5 accepted for personal use. No handwritten native modules, native forks, Nearby or automatic Room migration. iOS simulator verification is now explicitly authorized; Apple Developer Team/signing remains excluded.
 
 Phone extraction is abandoned. User will capture screenshots and restore progress through ordinary playback controls. Backup/export was explicitly removed from this task; its prototype source and UI were deleted. A running backend is not required for implementation: existing OpenAPI and server source own the contracts.
 
 ## Implemented source
 
 - Router shell and auth gate, persistent Music/Books/Downloads/Profile tabs, cycle/book/account/storage/Book Watch routes, filter sheet, mini-player and full-player overlay. Russian copy, shared theme tokens, Safe Area and recycled catalog/chapter lists. Existing branding copied into the independent client.
-- Supabase Auth, chunked SecureStore session storage, online-only refresh, login/invitation verification/signup, recovery/current-password change, name/avatar editing via existing Auth/Storage/user_profiles contracts and profile Realtime.
+- Supabase Auth, SQLite session storage, online-only refresh, login/invitation verification/signup, recovery/current-password change, name/avatar editing via existing Auth/Storage/user_profiles contracts and profile Realtime.
 - SQLite-backed catalog cache with complete snapshot replacement after successful catalog fetch. Cached startup renders without network work. Cycle playback honors server book_order slugs; target resolution, 95% chapter continuation, earlier-book/chapter confirmation and local/cloud conflict decisions are separated from presentation.
 - User-scoped progress and local-only music progress. Serialized local/remote mutations, pending edits, snapshots, pull-before-push CAS, one conflict retry, revision ordering and edit-version-aware acknowledgments. Realtime/reconnect/foreground refresh share one runtime entrypoint.
 - RNTP session lives outside the React tree. Native progress events, pause/seek/background checkpoints, media-ID attribution, stale-timestamp guards, serialized queue activation and cancellation of pending starts. Audiobook native next/previous commands are hidden/consumed; in-app navigation remains available. Music supports wave/shuffle/repeat and available-file fallback during automatic advancement; explicit picks do not silently skip.
 - Native background downloads persist queue metadata and completed paths. USER/PLAY/PREFETCH/BULK ordering, per-active-item progress, native-task recovery, pause/resume/removal, permanent files, renewed signed URL retry and next-item prefetch are wired. Missing audiobook targets produce an error instead of skipping chapters.
 - Book Watch snapshots, editable cached/draft queries, snapshot-before-check ordering, bounded polling, offline read markers, local notifications and one-time Profile → New Books navigation.
-- Independent environment example and APK build profiles. SDK package declarations aligned to the official SDK 58 bundle; RNTP 5.13.0 and downloader 5.1.1 selected. Source changes are larger than a small PR because this is the explicitly requested independent full-client implementation.
+- Independent environment example and APK build profiles. SDK dependency compatibility checked with Expo CLI; Expo 58.1.3, TypeScript 6.0.3, RNTP 5.13.0 and downloader 5.1.1 selected. Source changes are larger than a small PR because this is the explicitly requested independent full-client implementation.
+
+## Static quality pass — 2026-12-16
+
+- Initial source is committed as 3b4dce6. Subsequent commits include the quality/refactoring and UI work.
+- Dependencies installed with lifecycle scripts disabled; package-lock.json generated. React DOM pinned to React 19.3.0 to resolve optional-peer incompatibility. Expo CLI confirmed the final SDK dependency set.
+- Converted technical data/domain/screens folders into FSD app/pages/features/entities/shared. Pure index.ts APIs and explicit index.runtime.ts IO APIs preserve native/headless boundaries without Metro's index.native resolution collision. Root Router exports use page public APIs; startup/session/refresh are wired without upward page → app imports. Steiger rules remain enabled.
+- Fixed all initial TypeScript errors: optional RNTP media IDs and notification data, navigation icon colors, typed Supabase profile schema, and an exact type-only bridge for RNTP's legacy CodegenTypes path. No any shim or native patch.
+- Fixed lint findings: download callback promise handling/OS completion, synchronous FileSystem deletion, filter draft reset via mount lifetime, and music shuffle moved from render into persisted query-backed library data. Native transfer callbacks and recovery are split from queue scheduling.
+- SQLite initialization is lazy; moving files also corrected the Router require.context path. UI/styles are formatted consistently.
 
 ## Verification and release state
 
-Source and official dependency/API documentation were read. No dependency installation, lockfile generation, lint, typecheck, automated tests, native build, app launch, server/device verification, release, commit or deployment was performed. No tests were added. There is no verified runnable APK yet; dependency resolution and native compatibility are unconfirmed.
+Passed: npm run typecheck; npm run lint with zero warnings (type-aware rules, promise handling and import cycles); npm run lint:fsd with fail-on-warnings; npm run format:check; npx expo install --check; git diff --check. No automated tests were added or run.
 
-Remaining acceptance is operational verification, not an instruction to reinstall the existing phone app: install dependencies/generate lockfile, typecheck, build the separate development client, then exercise the user-flow acceptance matrix only when those commands are explicitly requested. Visual parity, background reliability, headless timing, interrupted/expired-link downloads and multi-device CAS behavior must not be reported as passed without those checks.
+The simulator build succeeded with CODE_SIGNING_ALLOWED=NO and an empty DEVELOPMENT_TEAM. Installation/launch in Device Hub reached the login screen, but SecureStore failed with a missing Keychain entitlement. A local ad-hoc signature was applied before the user stopped that approach; no Apple Team/certificate or upload was used. SecureStore was removed at the user's request. A fresh unsigned rebuild without ExpoSecureStore now installs and launches successfully. Device Hub UI login loaded the catalog, and a terminate/relaunch restored the SQLite session without login. Playback remains unverified. The isolated backend is running at http://127.0.0.1:18000; login, catalog/progress endpoints, signed-link creation and full audio download returned 200; synthetic audio was indexed (two books, three tracks). Native compatibility, visual parity, long background playback, interrupted downloads, offline JWT, cold notification navigation and live multi-device CAS remain unverified. These acceptance stages require a separate explicit request; static checks do not close the full migration plan.
+
+## Isolated simulator environment — 2026-12-16
+
+`docker-compose.expo.yml` uses project tonezen-expo-local, separate database/file-storage volumes, a loopback-only gateway and an isolated Realtime container alias. Generated .env.expo-local and apps/expo/.env.local are ignored; production .env is unchanged. The local DB override leaves application migrations to the migration service, avoiding partial image init scripts and false legacy marking. Existing local bootstrap required replaying missing 006/008–014 SQL plus the staged Storage-before-017 workaround; committed migrations were not edited.
+
+`TONEZEN_IOS_SIMULATOR=1` enables the simulator-only signing config plugin and local HTTP allowance. No developer team or provisioning profile is configured. Expo Router explicitly uses root app/ because src/app is the FSD application layer. Generated ios/ remains ignored.
+
+The first native build failed in Expo Dev Launcher SwiftUI (`axisBehavior` unavailable in the installed Xcode 27.0 SDK). iOS autolinking excludes expo-dev-client and expo-dev-launcher; Android is unchanged. This uses the ordinary Debug/Metro path without modifying third-party Swift.
+
+## Session persistence decision — 2026-12-16
+
+User explicitly rejected SecureStore in all builds. Supabase now uses the existing expo-sqlite package's kv-store adapter on both Android/iOS, with session persistence and online-only refresh unchanged. Removed the chunked storage adapter, dependency/lock entry and config plugin. Tokens are stored in the application sandbox without OS credential-store encryption; Keychain entitlements are no longer required for session storage. Existing SecureStore sessions are not migrated; signing in again is required. Subsequent unsigned build, UI login and cold session restoration passed during the launch repair below.
+
+## Launch refusal after ad-hoc attempt — 2026-12-16
+
+Reproduced the simulator refusing com.tonezen.expo with FBSOpenApplicationServiceErrorDomain / SBMainWorkspace after the manual ad-hoc attempt. Removed the generated .app build artifact and rebuilt with signing disabled; CocoaPods no longer includes ExpoSecureStore. Metro restarted for SQLite session code. Local expo@tonezen.local credentials were provided to the user and password login returned HTTP 200. Fresh unsigned rebuild succeeded; installed/launched without manual codesign. Device Hub UI login succeeded and loaded EXPO DEMO. Terminate/relaunch restored the session and catalog. The expo-notifications persisted push-registration Keychain warning was subsequently resolved by importing only local notification APIs; see UI kit entry below.
+
+Native build, install, UI login and cold session restoration passed. No playback/background/download UI checks or automated tests were performed in this repair.
+
+## UI kit and local notifications — 2026-12-16
+
+Reviewed PPFMAA TextField → FieldFrame → FloatingHint and password visibility handling. Adapted those patterns to Tonezen shared/ui: controlled Field with a 160 ms floating label (focus or nonempty value), focus/error/disabled styling, helper/error text, native input props and password visibility; common spacing/radius tokens; Button pressed/loading/accessibility states, Card and Notice. Existing forms and search inputs share Field. Informational messages use Notice. Form errors now belong to individual inputs; general failures use toasts (see error feedback revision below). Pending inputs cannot start a second request.
+
+Replaced the expo-notifications root barrel with a shared adapter for the pinned package's local API entrypoints. The root barrel eagerly imports remote push auto-registration, causing Keychain reads even though Tonezen only uses local notifications. Local scheduling, permissions and response navigation remain wired; channel initialization is Android-only. No warning suppression, native fork or signing change.
+
+Verification: TypeScript, strict ESLint, Steiger and formatting passed. Device Hub cold launch no longer displayed the Keychain warning; account inputs were visually checked empty and focused (raised label and focus border). No tests or native rebuild for these JS changes. Full notification delivery and all form interactions remain unverified.
+
+## Kotlin presentation alignment — 2026-12-16
+
+User requested Kotlin screen parity while retaining the current Expo UI kit and explicitly prohibited further computer use. Compared Kotlin LibraryScreen/LibraryCycleCard, CycleDetailScreen, BookDetailScreen/ChapterTrackRow, MusicScreen/MusicTrackList, DownloadsTabScreen, ProfileScreenContent/AccountSettingsScreen, AuthScreen/AuthDecor and NowPlaying/MiniPlayer sources.
+
+- Library: fixed title/search/filter header, portrait covers with overlaid play/progress/download state. Cycle/book bulk actions moved to header overflow; chapter rows now have compact state indicators, progress lines and per-row menus. Server ordering and existing playback/download actions remain in their current modules.
+- Music: large spectrum My Wave card, download-all summary, collapsed All Tracks; removed the extra search/offline controls from the page composition. Downloads: Current/Downloaded sections and compact row controls.
+- Profile: user/account card, sync status, settings rows and sign-out. Account: profile/avatar, referral and password sections; referral moved out of Profile. Auth: branded introduction/media composition plus separate login/signup/recovery modes with password confirmation.
+- Mini-player: cover, metadata, round play control and bottom progress. Expanded sheet: large spectrum cover, centered metadata, seek/remaining-time labels, round five-control transport with visible ±15, bounded previous/next and speed choices. Removed the old T artwork and large text transport buttons. Detail headers hide parent route names.
+
+The floating-field/Button/Card/Notice UI kit remains; reusable presentation components provide covers, headers, menus, rows and choice chips. No Kotlin/backend edits, native modules, dependency changes or computer-use calls for this work. TypeScript, strict ESLint, Steiger and formatting passed; git diff --check passed. No visual/device verification, tests or native build for this revision. Gradients/spectrum are reconstructed with existing React Native/Expo primitives; exact rendering parity remains unverified.
+
+## Field errors and PPFMAA toasts — 2026-12-16
+
+User required form/validation errors at inputs and errors without a dedicated place in toasts. Adapted PPFMAA Toast manager/host/gesture design under shared/toast: immutable external queue, tone cards and stacked presentation, auto-dismiss, swipe-one/swipe-stack and close, deduplication, safe-area/keyboard positioning and active Modal host selection. Root and player/filter/action modals host the same queue; playback uses a UI-free events entrypoint.
+
+Added typed FormError and useFormAction. Login/signup/recovery, profile/password and Book Watch query settings bind validation/server-attributable errors to Field.error; inputs clear their relevant errors on edit and requests run only after validation. Invalid credentials/current password/invite map to their fields. Generic/network/auth errors retain toast routing. useAction and QueryCache report unplaced failures; runtime and native playback failures also enqueue toasts. Removed generic Page.error, form banners and player metadata errors; Notice now supports information only. Per-download status errors retain their own row location.
+
+TypeScript, strict ESLint, Steiger, formatting and git diff --check passed. No tests, builds, app launches or computer-use calls for this change; toast gestures, keyboard/Modal placement and form feedback are not runtime-verified.

@@ -1,1 +1,1 @@
-export { default } from '../src/screens/AuthScreen/AuthScreen';
+export { default } from '@/pages/sign-in';

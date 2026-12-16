@@ -1,1 +1,1 @@
-export { default } from '../../src/screens/MusicScreen/MusicScreen';
+export { default } from '@/pages/music';

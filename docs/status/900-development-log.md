@@ -1,5 +1,33 @@
 # 900 — Development log
 
+## 2026-12-16 — Input validation errors and shared toasts
+
+Adapted PPFMAA toast queue/stack/gesture presentation with keyboard/safe-area and Modal hosts. Form validation and attributable backend errors bind to individual inputs; general action/query/runtime/player errors go to toasts. Removed page-level error banners; preserved per-download status placement and UI-free playback events. TypeScript/ESLint/FSD/formatting and diff whitespace checks passed; no tests/builds/runtime/computer use.
+
+## 2026-12-16 — Align Expo screens with Kotlin composition
+
+Compared owning Kotlin UI source and rebuilt Expo library/music/details/download/profile/account/auth/player layouts while retaining the existing UI kit. Restored overlaid cover controls, overflow actions, compact chapter rows, collapsed music list, grouped settings and player transport. Updated Expo flow contract. No computer use, Kotlin/backend changes or native builds; TypeScript/ESLint/FSD/formatting and diff whitespace checks passed; visual parity unverified.
+
+## 2026-12-16 — Expo UI kit and notification import fix
+
+Adapted PPFMAA floating-field/frame/visibility patterns to shared Field, tokens, Button, Card and Notice; form errors reset on edits and pending fields are disabled. Replaced root notification imports with local-only entrypoints to avoid unused remote push Keychain registration. TypeScript/ESLint/FSD/formatting passed; Device Hub cold launch showed no Keychain warning and empty/focused account fields were visually checked. No tests or native rebuild.
+
+## 2026-12-16 — Repair simulator launch after ad-hoc attempt
+
+Reproduced SBMainWorkspace refusing launch of the manually ad-hoc-signed artifact. Rebuilding the generated .app without signing and without ExpoSecureStore; restarted Metro for SQLite session storage. Verified local backend credentials via HTTP 200 and supplied them to the user. Fresh unsigned rebuild/install/launch passed. Device Hub login loaded the catalog; cold relaunch restored the SQLite session. Nonfatal expo-notifications Keychain warning remains. No Apple Team, certificate or manual signing used in the repaired artifact.
+
+## 2026-12-16 — SQLite auth sessions in all Expo builds
+
+Replaced chunked SecureStore with expo-sqlite/kv-store by explicit user direction. Removed the adapter, dependency/lock entry and config plugin; no session migration. The preceding unsigned simulator build reached login but failed Keychain entitlement checks; a local ad-hoc signing attempt was stopped by the user. No Apple Team/certificate/upload was used. No checks, rebuild or simulator interaction for the SQLite change.
+
+## 2026-12-16 — Isolated Expo backend and unsigned iOS simulator build
+
+Started a separate file-backed Supabase/API/indexer stack on loopback port 18000 with fresh ignored credentials. Applied migrations through 060, repaired missing early local schema from partial image initialization, and indexed three synthetic audio tracks. Login, catalog and progress API smoke requests succeeded. Added simulator-only signing configuration and explicit Router root; CocoaPods and Metro iOS bundling passed. Native build/UI verification remains in progress; no production environment or Apple Team was used.
+
+## 2026-12-16 — Expo TypeScript, lint and FSD quality pass
+
+Installed/locked Expo dependencies, resolved React DOM peers and aligned Expo/TypeScript with the SDK check. Reorganized source into FSD slices and public runtime APIs, fixed TypeScript errors and asynchronous download handlers, persisted wave order outside render, and removed filter effect state resets. Added strict ESLint/cycle, Steiger and formatting scripts. Static checks passed; no tests, builds, app/simulator launches, signing or deployment. Initial implementation remains commit 3b4dce6; this quality pass is uncommitted.
+
 ## 2026-12-16 — Independent Expo client implementation
 
 Replaced local prototype with Router tabs/details, catalog/music UI, native download queue and player, Auth/profile/avatar, user-scoped CAS/Realtime progress and Book Watch. Removed backup/export by user correction. Kotlin/backend/release wiring unchanged. Dependency declarations aligned with SDK 58 docs; no installs, checks, builds, app runs or releases performed. See status 007 for the acceptance boundary.

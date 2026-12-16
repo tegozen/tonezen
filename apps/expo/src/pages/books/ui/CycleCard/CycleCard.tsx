@@ -1,0 +1,58 @@
+import { Pressable, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { IconButton, MediaCover, ui } from '@/shared/ui';
+import { colors } from '@/shared/config';
+interface Props {
+  title: string;
+  count: number;
+  percent: number;
+  downloaded: boolean;
+  disabled: boolean;
+  resumeLabel?: string;
+  onOpen: () => void;
+  onPlay: () => void;
+}
+export function CycleCard({
+  title,
+  count,
+  percent,
+  downloaded,
+  disabled,
+  onOpen,
+  onPlay,
+  resumeLabel,
+}: Props) {
+  return (
+    <View style={[ui.gridCell, { padding: 8 }]}>
+      <View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${title}, книг: ${count}`}
+          onPress={onOpen}
+        >
+          <MediaCover title={title} style={{ paddingBottom: 64 }} />
+        </Pressable>
+        {downloaded ? (
+          <View style={{ position: 'absolute', top: 10, left: 10 }}>
+            <Ionicons name="checkmark-circle" size={20} color={colors.teal} />
+          </View>
+        ) : null}
+        <View pointerEvents="none" style={{ position: 'absolute', bottom: 14, left: 12 }}>
+          <Text numberOfLines={1} style={[ui.muted, { maxWidth: 90 }]}>
+            {resumeLabel ?? `${count} книг`}
+          </Text>
+          <Text style={ui.heading}>{percent}%</Text>
+        </View>
+        <View style={{ position: 'absolute', bottom: 8, right: 8 }}>
+          <IconButton
+            filled
+            icon="play"
+            label={`Воспроизвести ${title}`}
+            disabled={disabled}
+            onPress={onPlay}
+          />
+        </View>
+      </View>
+    </View>
+  );
+}

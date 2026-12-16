@@ -1,1 +1,1 @@
-export { default } from '../src/screens/StorageScreen/StorageScreen';
+export { default } from '@/pages/storage';

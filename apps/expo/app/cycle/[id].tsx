@@ -1,1 +1,1 @@
-export { default } from '../../src/screens/CycleScreen/CycleScreen';
+export { default } from '@/pages/cycle';

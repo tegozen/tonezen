@@ -1,1 +1,1 @@
-export { default } from '../../src/screens/BooksScreen/BooksScreen';
+export { default } from '@/pages/books';
