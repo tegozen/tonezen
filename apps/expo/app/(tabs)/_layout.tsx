@@ -23,6 +23,11 @@ export default function TabsLayout() {
       )}
       screenOptions={({ route }) => ({
         headerShown: false,
+        animation: 'shift',
+        transitionSpec: {
+          animation: 'timing',
+          config: { duration: 220 },
+        },
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.muted,
         tabBarStyle: {

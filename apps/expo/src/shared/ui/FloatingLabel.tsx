@@ -36,7 +36,7 @@ export function FloatingLabel({
         styles.label,
         {
           color: invalid ? colors.danger : focused ? colors.accent : colors.muted,
-          top: progress.interpolate({ inputRange: [0, 1], outputRange: [18, 8] }),
+          top: progress.interpolate({ inputRange: [0, 1], outputRange: [12, 3] }),
           fontSize: progress.interpolate({
             inputRange: [0, 1],
             outputRange: [typography.input.fontSize, typography.caption.fontSize],

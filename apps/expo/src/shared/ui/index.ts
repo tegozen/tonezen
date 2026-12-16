@@ -1,4 +1,5 @@
 export { Button } from './Button';
+export { FloatingSheet } from './FloatingSheet';
 export { Field } from './Field';
 export { Page } from './Page';
 export { useUi } from './styles';

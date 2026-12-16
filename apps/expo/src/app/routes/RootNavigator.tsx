@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSession } from '@/shared/auth';
 
 import { NavigationGate } from './NavigationGate';
+import { StackHeader } from './StackHeader';
 import { MiniPlayer } from '@/features/playback';
 
 import { useUi } from '@/shared/ui';
@@ -24,10 +25,9 @@ export function RootNavigator() {
       <NavigationGate />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: colors.canvas },
-          headerTintColor: colors.text,
-          headerShadowVisible: false,
-          headerBackButtonDisplayMode: 'minimal',
+          header: ({ options, back }) => (
+            <StackHeader title={options.title ?? ''} canGoBack={!!back} />
+          ),
           contentStyle: { backgroundColor: colors.canvas },
         }}
       >
@@ -36,14 +36,27 @@ export function RootNavigator() {
         <Stack.Screen name="auth" options={{ headerShown: false }} />
         <Stack.Screen name="cycle/[id]" options={{ title: 'Книги цикла' }} />
         <Stack.Screen name="book/[id]" options={{ title: 'Главы' }} />
+        <Stack.Screen
+          name="library-filter"
+          options={{
+            headerShown: false,
+            presentation: 'transparentModal',
+            animation: 'fade',
+            contentStyle: { backgroundColor: 'transparent' },
+          }}
+        />
         <Stack.Screen name="appearance" options={{ title: 'Оформление' }} />
         <Stack.Screen name="account" options={{ title: 'Аккаунт' }} />
         <Stack.Screen name="storage" options={{ title: 'Хранилище' }} />
         <Stack.Screen name="book-watch" options={{ title: 'Новые книги' }} />
         <Stack.Screen name="watch/[id]" options={{ title: 'Настройки новых книг' }} />
       </Stack>
-      {segments[0] !== '(tabs)' && segments[0] !== 'auth' ? (
-        <SafeAreaView edges={['bottom']}>
+      {segments[0] !== '(tabs)' && segments[0] !== 'auth' && segments[0] !== 'library-filter' ? (
+        <SafeAreaView
+          edges={['bottom']}
+          pointerEvents="box-none"
+          style={{ position: 'absolute', right: 0, bottom: 0, left: 0 }}
+        >
           <MiniPlayer />
         </SafeAreaView>
       ) : null}

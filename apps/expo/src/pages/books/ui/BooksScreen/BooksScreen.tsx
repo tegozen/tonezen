@@ -1,5 +1,4 @@
 import { useAction, requestRefresh } from '@/shared/lib';
-import { LibraryFilter } from '../LibraryFilter/LibraryFilter';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
 import { useMemo, useState } from 'react';
@@ -7,7 +6,7 @@ import { Text, View } from 'react-native';
 import { CycleCard } from '../CycleCard/CycleCard';
 import { listenedPercent } from '@/entities/library';
 import { bookTracks, useCatalog, useProgress } from '@/entities/library/index.runtime';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useDownloads } from '@/entities/download/index.runtime';
 import { playCycle, playbackDecisions } from '@/features/playback/index.runtime';
 import { Field, ScreenHeader, IconButton, useUi } from '@/shared/ui';
@@ -17,10 +16,10 @@ export default function BooksScreen() {
   const downloads = useDownloads();
   const heads = useProgress();
   const action = useAction();
-  const [filters, setFilters] = useState(false);
+  const params = useLocalSearchParams<{ downloaded?: string; recent?: string }>();
   const [search, setSearch] = useState('');
-  const [offline, setOffline] = useState(false);
-  const [recent, setRecent] = useState(false);
+  const offline = params.downloaded === 'true';
+  const recent = params.recent === 'true';
   const cycles = useMemo(() => {
     const rows = (catalog.data?.cycles ?? []).filter(
       (cycle) =>
@@ -54,15 +53,25 @@ export default function BooksScreen() {
   }, [catalog.data, downloads.data, heads.data, search, offline, recent]);
   return (
     <SafeAreaView edges={['top']} style={ui.screen}>
-      <ScreenHeader title="Книги">
+      <ScreenHeader>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View style={ui.grow}>
-            <Field label="Поиск по циклам" value={search} onChangeText={setSearch} />
+            <Field
+              label="Поиск по циклам"
+              value={search}
+              onChangeText={setSearch}
+              returnKeyType="search"
+            />
           </View>
           <IconButton
             icon="options-outline"
             label="Фильтры и сортировка"
-            onPress={() => setFilters(true)}
+            onPress={() =>
+              router.push({
+                pathname: '/library-filter',
+                params: { downloaded: String(offline), recent: String(recent) },
+              })
+            }
           />
         </View>
       </ScreenHeader>
@@ -129,18 +138,6 @@ export default function BooksScreen() {
           );
         }}
       />
-      {filters && (
-        <LibraryFilter
-          visible={filters}
-          downloaded={offline}
-          recent={recent}
-          onClose={() => setFilters(false)}
-          onApply={(downloaded, byRecent) => {
-            setOffline(downloaded);
-            setRecent(byRecent);
-          }}
-        />
-      )}
     </SafeAreaView>
   );
 }

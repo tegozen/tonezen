@@ -21,8 +21,8 @@ const createFieldStyles = ({ colors }: ThemeDefinition) =>
     input: {
       minHeight: sizing.field,
       paddingHorizontal: spacing.md,
-      paddingTop: 26,
-      paddingBottom: 8,
+      paddingTop: 19,
+      paddingBottom: 3,
       ...typography.input,
       color: colors.text,
     },

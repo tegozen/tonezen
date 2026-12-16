@@ -21,7 +21,7 @@ export const typography = {
 export const sizing = {
   touch: 48,
   button: 52,
-  field: 60,
+  field: 48,
   multiline: 120,
   avatar: 64,
   player: 64,

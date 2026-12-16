@@ -8,7 +8,7 @@ export function ScreenHeader({
   title,
   children,
   trailing,
-}: PropsWithChildren<{ title: string; trailing?: ReactNode }>) {
+}: PropsWithChildren<{ title?: string; trailing?: ReactNode }>) {
   const ui = useUi();
   const { colors } = useTheme();
   const network = useNetInfo();
@@ -16,7 +16,7 @@ export function ScreenHeader({
     <View
       style={{
         paddingHorizontal: spacing.md,
-        paddingBottom: children ? spacing.sm : 0,
+        paddingBottom: spacing.sm,
         borderBottomWidth: 1,
         borderColor: colors.border,
         gap: 8,
@@ -25,17 +25,19 @@ export function ScreenHeader({
       {network.isConnected === false ? (
         <Text style={ui.muted}>Нет сети · Сохранённая библиотека</Text>
       ) : null}
-      <View
-        style={{
-          minHeight: sizing.touch,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
-        <Text style={[ui.heading, { fontSize: 18 }]}>{title}</Text>
-        {trailing}
-      </View>
+      {title || trailing ? (
+        <View
+          style={{
+            minHeight: sizing.touch,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          {title ? <Text style={[ui.heading, { fontSize: 18 }]}>{title}</Text> : null}
+          {trailing}
+        </View>
+      ) : null}
       {children}
     </View>
   );
