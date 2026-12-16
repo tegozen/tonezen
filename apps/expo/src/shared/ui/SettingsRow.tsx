@@ -1,4 +1,4 @@
-import { useTheme } from '../theme';
+import { useTheme, spacing, opacity } from '../theme';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
@@ -26,9 +26,9 @@ export function SettingsRow({
       style={({ pressed }) => ({
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 14,
-        minHeight: 64,
-        opacity: pressed ? 0.6 : 1,
+        gap: spacing.compact,
+        minHeight: 56,
+        opacity: pressed ? opacity.pressed : 1,
       })}
     >
       <Ionicons name={icon} size={22} color={colors.text} />

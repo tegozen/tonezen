@@ -15,6 +15,7 @@ export default function DownloadsScreen() {
     <SafeAreaView edges={['top']} style={ui.screen}>
       <ScreenHeader title="Загрузки" />
       <FlashList
+        contentInsetAdjustmentBehavior="never"
         data={rows}
         keyExtractor={(row) => row.id}
         contentContainerStyle={ui.content}

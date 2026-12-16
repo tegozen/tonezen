@@ -1,4 +1,13 @@
-export const spacing = { none: 0, xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48 } as const;
+export const spacing = {
+  none: 0,
+  xs: 4,
+  sm: 8,
+  compact: 12,
+  md: 16,
+  lg: 24,
+  xl: 32,
+  xxl: 48,
+} as const;
 export const radius = { sm: 8, control: 14, card: 20, sheet: 24, pill: 999 } as const;
 export const typography = {
   display: { fontSize: 32, lineHeight: 40, fontWeight: '700' },

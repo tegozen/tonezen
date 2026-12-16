@@ -67,6 +67,7 @@ export default function BooksScreen() {
         </View>
       </ScreenHeader>
       <FlashList
+        contentInsetAdjustmentBehavior="never"
         data={cycles}
         numColumns={2}
         keyExtractor={(item) => item.id}

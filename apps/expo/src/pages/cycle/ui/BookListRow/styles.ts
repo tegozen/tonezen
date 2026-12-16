@@ -7,7 +7,7 @@ const createRowStyles = ({ colors }: ThemeDefinition) =>
       flexDirection: 'row',
       gap: 12,
       alignItems: 'center',
-      paddingVertical: 16,
+      paddingVertical: 12,
       borderTopWidth: 1,
       borderBottomWidth: 1,
       borderColor: colors.border,

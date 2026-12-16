@@ -87,6 +87,7 @@ export default function BookScreen() {
         }}
       />
       <FlashList
+        contentInsetAdjustmentBehavior="never"
         data={tracks}
         keyExtractor={(track) => track.id}
         contentContainerStyle={ui.content}

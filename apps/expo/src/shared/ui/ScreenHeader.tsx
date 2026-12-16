@@ -1,4 +1,4 @@
-import { useTheme } from '../theme';
+import { useTheme, spacing, sizing } from '../theme';
 import type { PropsWithChildren, ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { useNetInfo } from '@react-native-community/netinfo';
@@ -15,8 +15,8 @@ export function ScreenHeader({
   return (
     <View
       style={{
-        paddingHorizontal: 20,
-        paddingBottom: 12,
+        paddingHorizontal: spacing.md,
+        paddingBottom: children ? spacing.sm : 0,
         borderBottomWidth: 1,
         borderColor: colors.border,
         gap: 8,
@@ -27,7 +27,7 @@ export function ScreenHeader({
       ) : null}
       <View
         style={{
-          minHeight: 48,
+          minHeight: sizing.touch,
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',

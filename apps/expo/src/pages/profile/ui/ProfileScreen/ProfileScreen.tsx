@@ -33,7 +33,7 @@ export default function ProfileScreen() {
   });
   return (
     <Page
-      safeArea
+      edges={['top']}
       header={
         <ScreenHeader
           title="Профиль"
@@ -100,7 +100,7 @@ export default function ProfileScreen() {
         />
       </View>
       <Text style={ui.muted}>НАСТРОЙКИ</Text>
-      <Card>
+      <Card style={{ gap: 0 }}>
         <SettingsRow
           title="Оформление"
           subtitle="Темы и режим интерфейса"

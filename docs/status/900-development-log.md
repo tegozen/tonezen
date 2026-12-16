@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Remove duplicated insets and tighten Expo spacing
+
+Removed Profile bottom safe-area duplication with the tabbar, made Page edges explicit and disabled automatic scroll insets. Standardized screen gutters/gaps, compacted cards/settings/track rows and header/tab spacing; modal sheets retain their own actual bottom inset. TypeScript/ESLint/FSD/formatting and diff whitespace checks passed; no tests/build/runtime/computer use.
+
 ## 2026-12-16 — Themeable Expo design system
 
 Added semantic design tokens, two default light/dark themes, system/explicit modes and persisted per-mode choices with an Appearance page. Migrated static styles/colors across all UI, navigation, keyboard, player and toasts; added a literal-color lint guard and design-system guide. TypeScript/ESLint/FSD/formatting passed. Native automatic appearance/splash config awaits rebuild; no tests/build/runtime/computer use.

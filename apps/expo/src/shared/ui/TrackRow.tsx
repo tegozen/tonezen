@@ -40,12 +40,12 @@ export function TrackRow({
       ? Math.floor((download.bytes / download.total) * 100)
       : null;
   return (
-    <View style={{ borderBottomWidth: 1, borderColor: colors.border, paddingVertical: 12, gap: 6 }}>
+    <View style={{ borderBottomWidth: 1, borderColor: colors.border, paddingVertical: 8, gap: 6 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Pressable
           accessibilityRole="button"
           onPress={onPlay}
-          style={[ui.grow, { gap: 4, paddingVertical: 8 }]}
+          style={[ui.grow, { gap: 4, paddingVertical: 4 }]}
         >
           <Text
             numberOfLines={2}

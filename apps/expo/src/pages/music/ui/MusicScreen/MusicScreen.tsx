@@ -56,6 +56,7 @@ export default function MusicScreen() {
     <SafeAreaView edges={['top']} style={ui.screen}>
       <ScreenHeader title="Музыка" />
       <FlashList
+        contentInsetAdjustmentBehavior="never"
         data={expanded ? tracks : []}
         keyExtractor={(item) => item.id}
         contentContainerStyle={ui.content}

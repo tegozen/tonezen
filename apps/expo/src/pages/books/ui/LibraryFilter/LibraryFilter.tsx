@@ -1,3 +1,4 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { ToastHost } from '@/shared/toast';
 import { useState } from 'react';
 import { Modal, Text, View } from 'react-native';
@@ -19,7 +20,7 @@ export function LibraryFilter({ visible, downloaded, recent, onApply, onClose }:
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <ToastHost active={visible} />
-        <View style={styles.sheet}>
+        <SafeAreaView edges={['bottom']} style={styles.sheet}>
           <Text style={ui.heading}>Поиск и фильтр</Text>
           <View style={ui.row}>
             <ChoiceChip title="Все" selected={!localOnly} onPress={() => setLocalOnly(false)} />
@@ -54,7 +55,7 @@ export function LibraryFilter({ visible, downloaded, recent, onApply, onClose }:
             }}
           />
           <Button secondary title="Отмена" onPress={onClose} />
-        </View>
+        </SafeAreaView>
       </View>
     </Modal>
   );

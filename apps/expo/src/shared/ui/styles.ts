@@ -4,19 +4,23 @@ import { StyleSheet } from 'react-native';
 const createUiStyles = ({ colors }: ThemeDefinition) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: colors.canvas },
-    content: { padding: spacing.lg, paddingBottom: spacing.xl, gap: spacing.md },
+    content: {
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.compact,
+      gap: spacing.compact,
+    },
     title: { ...typography.title, color: colors.text },
     heading: { ...typography.heading, color: colors.text },
     text: { ...typography.body, color: colors.text },
     muted: { ...typography.caption, color: colors.muted },
     error: { ...typography.body, color: colors.danger },
     card: {
-      padding: spacing.md,
+      padding: spacing.compact,
       borderRadius: radius.card,
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.border,
-      gap: spacing.md,
+      gap: spacing.compact,
     },
     button: {
       minHeight: sizing.button,

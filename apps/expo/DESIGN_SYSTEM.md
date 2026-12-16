@@ -49,3 +49,9 @@ Theme hooks/providers are UI infrastructure. Background/native playback continue
 ## Adding a theme
 
 Add a complete ThemeDefinition to the immutable themes registry, including its mode, unique ID, Russian display name, color roles, artwork and feedback palettes. Keep both built-in defaults available. The Appearance screen lists the registry by mode automatically; no screen-specific color conditions are needed. Check text/background contrast and enabled, focused, error, disabled, pressed and selected states in both modes. Keep these checks separate from claims of runtime verification.
+
+## Insets and layout density
+
+Page has explicit safe-area edges. Tab pages own the top edge; the tabbar owns the bottom edge. Auth owns both; detail pages rely on native headers and the root footer, and modal sheets own their own bottom safe area. Never add a second bottom inset or tabbar-height spacer to an already bounded scene. Scroll/list automatic inset adjustment is disabled because the shell owns chrome space.
+
+The shared content gutter is 16 horizontally and 12 vertically, with 12 between blocks. Cards use 12 padding/gaps; a settings group sets gap to zero around separated rows. Headers align to the same horizontal gutter. Keep touch areas at least 48; reduce surrounding whitespace rather than shrinking controls below that size.

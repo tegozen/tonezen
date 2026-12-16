@@ -1,4 +1,4 @@
-import { useThemedStyles } from '@/shared/theme';
+import { useThemedStyles, spacing } from '@/shared/theme';
 import type { ThemeDefinition } from '@/shared/theme';
 import { StyleSheet } from 'react-native';
 const createStyles = ({ colors }: ThemeDefinition) =>
@@ -6,7 +6,7 @@ const createStyles = ({ colors }: ThemeDefinition) =>
     backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.scrim },
     sheet: {
       backgroundColor: colors.surface,
-      padding: 20,
+      padding: spacing.md,
       borderTopLeftRadius: 24,
       borderTopRightRadius: 24,
       gap: 12,

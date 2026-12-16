@@ -7,7 +7,7 @@ export default function AuthScreen() {
   const { values, mode, verified, sent, action, change, changeMode, submit, verify } =
     useAuthForm();
   return (
-    <Page safeArea>
+    <Page edges={['top', 'bottom']}>
       <AuthIntro />
       <Card>
         <Text style={ui.heading}>
