@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Simplify player cloud entrance/exit to fade
+
+Removed pop scale animation from Now Playing and shared sheet helper. The player cloud now fades at constant size on opening and dismissal, including Android Back; vertical touch drag still works, other sheet slide animations unchanged. Static checks and iOS Metro export passed; device visual validation pending.
+
 ## 2026-12-16 — Floating player cloud and animated Android Back
 
 Now Playing is an isolated rounded card over a scrim with a grip, shared playback controls and bottom breathing room; the full-size modal background/header are gone. It enters/exits in place via cloud-only scale/fade (the filter/watch sheet transitions remain bottom-up), and Android hardware Back uses the same dismiss animation before navigator back. Static checks and iOS Metro export passed; physical Android interaction verification pending.

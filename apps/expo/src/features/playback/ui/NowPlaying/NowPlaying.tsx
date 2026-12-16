@@ -22,11 +22,11 @@ export function NowPlaying({ onClose }: Props) {
   const playing = useIsPlaying();
   const progress = useProgress();
   const action = useAction();
-  const { offset, scale, backdropOpacity, panHandlers, dismiss } = useSheetMotion({
+  const { offset, opacity, backdropOpacity, panHandlers, dismiss } = useSheetMotion({
     onClose,
     capture: true,
     dismissDistance: 90,
-    presentation: 'pop',
+    presentation: 'fade',
   });
   useEffect(() => {
     if (Platform.OS !== 'android') return;
@@ -57,7 +57,7 @@ export function NowPlaying({ onClose }: Props) {
         {...panHandlers}
         style={[
           styles.sheet,
-          { top: insets.top + spacing.lg, transform: [{ translateY: offset }, { scale }] },
+          { top: insets.top + spacing.lg, opacity, transform: [{ translateY: offset }] },
         ]}
       >
         <View pointerEvents="none" style={styles.grabber}>
