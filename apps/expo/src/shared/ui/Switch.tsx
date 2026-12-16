@@ -44,7 +44,7 @@ export function Switch({ label, description, value, onValueChange, disabled = fa
         pointerEvents="none"
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={{ width: 52, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' }}
+        style={{ width: 64, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' }}
       >
         <NativeSwitch
           pointerEvents="none"
