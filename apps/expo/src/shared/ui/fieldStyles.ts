@@ -24,6 +24,7 @@ const createFieldStyles = ({ colors }: ThemeDefinition) =>
       paddingTop: 19,
       paddingBottom: 3,
       ...typography.input,
+      lineHeight: 20,
       color: colors.text,
     },
     multiline: { minHeight: sizing.multiline, textAlignVertical: 'top' },

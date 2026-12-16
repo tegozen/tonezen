@@ -1,5 +1,9 @@
 # 007 — Expo client
 
+## Floating field label spacing — 2026-12-16
+
+Reduced only the local Field typography line heights after a Book Watch cycle-title screenshot showed excessive line spacing: input 24→20 and floating label 24→20 (resting), 18→16 (raised). The field remains 48px high and retains its prior padding/label offsets; global typography and Kotlin remain unchanged. Static checks only; visual verification remains pending.
+
 ## Current scope — 2026-12-16
 
 Independent full-client implementation under apps/expo. Keep apps/android, backend and existing release wiring unchanged. Android first, separate com.tonezen.expo package; current product design/user flows adapted to React Native. RNTP V5 accepted for personal use. No handwritten native modules, native forks, Nearby or automatic Room migration. iOS simulator verification is now explicitly authorized; Apple Developer Team/signing remains excluded.

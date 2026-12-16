@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Fix floating field line spacing
+
+Reduced only the Expo Field input and floating-label line heights; kept the previous 48px control height, padding and label positions as requested. No changes to global typography or Kotlin. Verification in Expo status 007.
+
 ## 2026-12-16 — Silence background refresh failures
 
 Separated background runtime failures from visible session errors and removed global query-error toasts. Cached/pending state and existing retry triggers remain; manual actions still use error toasts. TypeScript/ESLint/FSD/formatting and diff whitespace checks passed; no tests/build/runtime/computer use.

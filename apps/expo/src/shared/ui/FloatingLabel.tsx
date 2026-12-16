@@ -43,7 +43,7 @@ export function FloatingLabel({
           }),
           lineHeight: progress.interpolate({
             inputRange: [0, 1],
-            outputRange: [typography.input.lineHeight, typography.caption.lineHeight],
+            outputRange: [20, 16],
           }),
         },
       ]}
