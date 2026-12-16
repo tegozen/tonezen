@@ -111,7 +111,7 @@ export async function pump(): Promise<void> {
       if (partial.exists) partial.delete();
       await saveDownload({ ...row, state: 'active', error: undefined });
       const task = createDownloadTask({ id: row.id, url, destination: row.uri + '.part' });
-      attachTransfer(task, row, hooks);
+      attachTransfer(task, row, hooks, url);
       task.start();
     } catch (error) {
       await failTransfer(row, error instanceof Error ? error.message : 'Ошибка загрузки', hooks);

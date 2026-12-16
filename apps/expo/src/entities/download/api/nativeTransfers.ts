@@ -1,6 +1,7 @@
 import type { createDownloadTask } from '@kesha-antonov/react-native-background-downloader';
 import { completeHandler } from '@kesha-antonov/react-native-background-downloader';
 import { File } from 'expo-file-system';
+import { Platform } from 'react-native';
 import { saveDownload } from '../model/downloadStorage';
 import type { Download } from '../model/downloadStorage';
 
@@ -18,7 +19,12 @@ export async function failTransfer(row: Download, message: string, hooks: Transf
     hooks.settle(row.id, undefined, new Error(localized));
   }
 }
-export function attachTransfer(task: NativeTask, row: Download, hooks: TransferHooks): void {
+export function attachTransfer(
+  task: NativeTask,
+  row: Download,
+  hooks: TransferHooks,
+  fallbackUrl?: string,
+): void {
   nativeTasks.set(row.id, task);
   function reject(error: unknown) {
     hooks.settle(row.id, undefined, error instanceof Error ? error : new Error('Ошибка загрузки'));
@@ -73,8 +79,27 @@ export function attachTransfer(task: NativeTask, row: Download, hooks: TransferH
     void finish(async () => {
       if ((errorCode === 401 || errorCode === 403) && row.attempt < 1) {
         await saveDownload({ ...row, state: 'queued', attempt: row.attempt + 1 });
+      } else if (Platform.OS === 'ios' && errorCode === -1 && fallbackUrl) {
+        // Some iOS background sessions fail before creating a task (code -1).
+        // Use the foreground file transfer as a one-time fallback; do not retry
+        // indefinitely or report that the user cancelled the download.
+        try {
+          const partial = new File(row.uri + '.part');
+          await File.downloadFileAsync(fallbackUrl, partial, { idempotent: true });
+          if (!partial.exists || partial.size === 0) throw new Error('Файл загрузки пуст');
+          await partial.move(new File(row.uri));
+          row = { ...row, state: 'done', bytes: new File(row.uri).size, error: undefined };
+          await saveDownload(row);
+          hooks.settle(row.id, row.uri);
+        } catch (fallbackError) {
+          await failTransfer(
+            row,
+            fallbackError instanceof Error ? fallbackError.message : 'Ошибка загрузки',
+            hooks,
+          );
+        }
       } else {
-        await failTransfer(row, errorCode === -1 ? 'Загрузка отменена' : error, hooks);
+        await failTransfer(row, error, hooks);
       }
     });
   });
