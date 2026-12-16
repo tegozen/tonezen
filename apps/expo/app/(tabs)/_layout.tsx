@@ -26,6 +26,7 @@ export default function TabsLayout() {
             paddingBottom: Math.max(insets.bottom, spacing.sm),
           }}
         >
+          <MiniPlayer />
           <View
             style={{
               backgroundColor: colors.surface,
@@ -35,7 +36,6 @@ export default function TabsLayout() {
               overflow: 'hidden',
             }}
           >
-            <MiniPlayer />
             <BottomTabBar {...props} insets={{ ...props.insets, bottom: 0 }} />
           </View>
         </View>

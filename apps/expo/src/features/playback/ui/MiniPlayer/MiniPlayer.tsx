@@ -26,10 +26,7 @@ export function MiniPlayer() {
   const { width } = useWindowDimensions();
   const [translateX] = useState(() => new Animated.Value(0));
   const [dismissing, setDismissing] = useState(false);
-  const [collapsing, setCollapsing] = useState(false);
   const [dismissed, setDismissed] = useState(false);
-  const [measuredHeight, setMeasuredHeight] = useState(0);
-  const [collapseHeight] = useState(() => new Animated.Value(0));
 
   const reset = useCallback(() => {
     Animated.spring(translateX, { toValue: 0, useNativeDriver: true }).start();
@@ -52,43 +49,15 @@ export function MiniPlayer() {
           reset();
           return;
         }
-        // Translation alone leaves an empty section inside the tab island.
-        // Collapse the mini-player's layout height, then clear the queue.
-        collapseHeight.setValue(measuredHeight || 80);
-        setCollapsing(true);
-        Animated.timing(collapseHeight, {
-          toValue: 0,
-          duration: motion.exit,
-          useNativeDriver: false,
-        }).start(({ finished: collapsed }) => {
-          if (!collapsed) {
-            setCollapsing(false);
-            setDismissing(false);
-            reset();
-            return;
-          }
-          void mutateAsync(stop)
-            .then(() => setDismissed(true))
-            .catch(() => {
-              setCollapsing(false);
-              reset();
-            })
-            .finally(() => setDismissing(false));
-        });
+        // The entire mini-player is its own island, separate from the tab bar.
+        // Stop checkpoints progress, clears the queue and removes this island.
+        void mutateAsync(stop)
+          .then(() => setDismissed(true))
+          .catch(reset)
+          .finally(() => setDismissing(false));
       });
     },
-    [
-      dismissing,
-      paused,
-      item,
-      isPending,
-      mutateAsync,
-      width,
-      translateX,
-      reset,
-      collapseHeight,
-      measuredHeight,
-    ],
+    [dismissing, paused, item, isPending, mutateAsync, width, translateX, reset],
   );
 
   const swipe = useMemo(
@@ -123,22 +92,7 @@ export function MiniPlayer() {
   return (
     <Animated.View
       {...swipe.panHandlers}
-      onLayout={(event) => {
-        if (playing && (collapsing || dismissed)) {
-          // A fresh playback session reopens the mini-player, including the
-          // case where the next session uses the same media ID.
-          setDismissed(false);
-          setCollapsing(false);
-          translateX.setValue(0);
-        } else if (!collapsing) {
-          setMeasuredHeight(event.nativeEvent.layout.height);
-        }
-      }}
-      style={[
-        styles.container,
-        collapsing && !playing ? { height: collapseHeight, overflow: 'hidden' } : undefined,
-        { transform: [{ translateX: playing ? 0 : translateX }] },
-      ]}
+      style={[styles.container, { transform: [{ translateX: playing ? 0 : translateX }] }]}
     >
       <View style={styles.row}>
         <Pressable

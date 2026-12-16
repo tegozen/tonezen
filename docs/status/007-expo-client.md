@@ -1,5 +1,9 @@
 # 007 — Expo client
 
+## Separate bottom mini-player and tab-bar islands — 2026-12-16
+
+Corrected a misunderstanding of the requested floating chrome: the bottom navigation consists of **two independent floating islands**, not one shared panel with collapsible internal sections. The mini-player owns its own theme background, stroke and 24px corner radius; the tab bar has a separate shell with the same treatment and an 8px gap. Swipe on a paused mini-player animates that entire independent island horizontally out, then calls the existing checkpoint-preserving stop command, removing only the mini-player island. Removed the height-collapse animation and associated state. Tab navigation remains completely stationary and unchanged, and the mini-player appears only when there is an active session. TypeScript, ESLint, FSD, Prettier and whitespace checks passed; visual simulator check not performed.
+
 ## Collapse the mini-player section after swipe dismissal — 2026-12-16
 
 Follow-up to paused swipe-to-stop: translating the mini player horizontally alone left a blank region inside the floating bottom chrome while the native queue cleared. The mini-player now measures its rendered height, animates that section to zero after the horizontal swipe, and immediately hides it after the checkpointing stop succeeds. The parent floating island and its tabs stay mounted, shrinking to the tab bar rather than retaining an empty mini-player slot. On failure it restores the section, and new playback opens the section again even for the same media ID. No playback progress behavior changed. TypeScript, ESLint, FSD, Prettier, and git diff --check passed; visual simulator gesture validation remains pending.

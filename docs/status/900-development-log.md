@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Split bottom chrome into two independent islands
+
+Separated mini-player and tab-bar chrome into individually bordered, rounded floating islands with an 8px gap. Swiping the paused mini-player removes that entire island; removed height-collapse code. The tab island remains stationary. Static checks passed; visual verification pending.
+
 ## 2026-12-16 — Collapse mini-player slot after swipe stop
 
 Fixed the swipe animation leaving an empty block above tabs. After the horizontal exit, the mini-player height collapses to zero and the stopped section unmounts while the tab island remains. New playback restores the section; failed stop restores it in place. Static checks passed; gesture appearance not yet device-verified.
