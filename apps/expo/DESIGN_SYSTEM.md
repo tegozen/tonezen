@@ -4,7 +4,7 @@
 
 `src/shared/theme` owns theme definitions, semantic colors and shared foundations. Two themes ship by default: `tonezen-light` and `tonezen-dark`. The initial mode is `system`; explicit light/dark overrides and the selected theme for each mode are device preferences, persisted with the existing SQLite KV store under `tonezen.appearance.v1`. They do not depend on authentication or network access.
 
-Profile → Appearance exposes the mode and a preview/selection for each mode's themes. System appearance changes update the active theme while mode is system; an explicit mode stays selected. Missing/removed theme IDs fall back to that mode's default. Preference writes are serialized; a failed write reports an error through the shared toast queue.
+Profile → Appearance exposes only System/Light/Dark mode. Theme previews and per-mode selectors are intentionally absent while only the two defaults ship. System appearance changes update the active theme while mode is system; an explicit mode stays selected. Missing/removed theme IDs fall back to that mode's default. Preference writes are serialized; a failed write reports an error through the shared toast queue.
 
 The provider synchronizes React components, Expo Router navigation and the status bar. Fields use the active mode for the iOS keyboard. App native appearance is automatic; light/dark splash backgrounds are configured separately. Applying the native appearance/splash config requires regenerating/rebuilding native projects. No runtime appearance verification has been performed for this revision.
 
@@ -22,7 +22,7 @@ The provider synchronizes React components, Expo Router navigation and the statu
 | artwork.book / artwork.music | Theme-specific cover gradients |
 | feedback | Background, outline and text/icon colors for each toast tone |
 
-Do not use hue names or hardcoded hex colors in screens/components. ESLint rejects literal hex colors outside shared/theme. Keep foreground/background pairs together: filled accent controls always use onAccent, and toast content uses its tone's foreground. A preview renders the preview theme's tokens, independently of the active theme.
+Do not use hue names or hardcoded hex colors in screens/components. ESLint rejects literal hex colors outside shared/theme. Keep foreground/background pairs together: filled accent controls always use onAccent, and toast content uses its tone's foreground.
 
 ## Foundations and controls
 
@@ -48,7 +48,7 @@ Theme hooks/providers are UI infrastructure. Background/native playback continue
 
 ## Adding a theme
 
-Add a complete ThemeDefinition to the immutable themes registry, including its mode, unique ID, Russian display name, color roles, artwork and feedback palettes. Keep both built-in defaults available. The Appearance screen lists the registry by mode automatically; no screen-specific color conditions are needed. Check text/background contrast and enabled, focused, error, disabled, pressed and selected states in both modes. Keep these checks separate from claims of runtime verification.
+Add a complete ThemeDefinition to the immutable themes registry, including its mode, unique ID, Russian display name, color roles, artwork and feedback palettes. Keep both built-in defaults available. The theme resolver uses this registry; the current Appearance screen remains a simple mode selector. Check text/background contrast and enabled, focused, error, disabled, pressed and selected states in both modes. Keep these checks separate from claims of runtime verification.
 
 ## Insets and layout density
 

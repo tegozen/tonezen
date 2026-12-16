@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Simplify appearance settings
+
+Removed redundant theme previews and per-mode selectors; kept only System/Light/Dark mode with explanation. Two default themes remain. TypeScript/ESLint/FSD/formatting and diff whitespace checks passed; no tests/build/runtime/computer use.
+
 ## 2026-12-16 — Remove duplicated insets and tighten Expo spacing
 
 Removed Profile bottom safe-area duplication with the tabbar, made Page edges explicit and disabled automatic scroll insets. Standardized screen gutters/gaps, compacted cards/settings/track rows and header/tab spacing; modal sheets retain their own actual bottom inset. TypeScript/ESLint/FSD/formatting and diff whitespace checks passed; no tests/build/runtime/computer use.

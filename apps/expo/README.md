@@ -55,4 +55,4 @@ Shared toast behavior is adapted from PPFMAA (queue, tone cards, animated stack 
 
 ## Themes
 
-The shared design system ships one light and one dark default theme, follows the system initially, and supports persisted manual modes and per-mode theme selection in Profile → Appearance. All screens and controls consume reactive semantic tokens; hardcoded hex colors are lint errors outside the registry. See [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) for foundation/control rules and adding themes. Native automatic appearance and dual splash configuration require a future prebuild/rebuild; no device verification for this revision.
+The shared design system ships one light and one dark default theme, follows the system initially, and supports persisted manual modes in Profile → Appearance. All screens and controls consume reactive semantic tokens; hardcoded hex colors are lint errors outside the registry. See [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) for foundation/control rules and adding themes. Native automatic appearance and dual splash configuration require a future prebuild/rebuild; no device verification for this revision.
