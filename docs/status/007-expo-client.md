@@ -1,5 +1,9 @@
 # 007 — Expo client
 
+## Shared large music artwork in the expanded player — 2026-12-16
+
+Aligned the **upper artwork area** of `/now-playing` to the existing Music screen after a screenshot showed that Music uses a large gradient card with mint animated equalizer bars and uppercase «СЕЙЧАС ИГРАЕТ», whereas expanded Now Playing still used the older decorative `MediaCover`. Extracted the existing PlaybackVisualizer into `shared/ui`, and introduced one `PlaybackArtwork` composed of the same theme gradient, equalizer and label for both screens. The larger Music screen layout remains unchanged; the modal's cover responds to the viewport and uses a compact visualizer only on narrow-height screens. The modal's metadata, seek, playback controls and speed controls below the artwork remain as they were. The animation reflects Play/Pause but is decorative, not a sampled audio waveform. Expo typecheck, lint, FSD, Prettier, whitespace checks and iOS Metro export passed. Visual parity on device remains unverified.
+
 ## Now Playing drag-down dismissal vs scrolling — 2026-12-16
 
 The expanded Now Playing modal previously allowed swipe-to-dismiss only through its small grip; any downward gesture on the main content was routed to ScrollView. It now captures deliberate downward drags at the top scroll position on the sheet itself using a PanResponder, translates the sheet while dragging, and dismisses on distance/velocity thresholds. When the inner content is scrolled down, its regular scrolling takes priority; horizontal slider gestures are not captured. Short drags spring back. The gesture resets its offset on reopening, and existing tap-outside/chevron closing remains. Static checks completed, interactive simulator verification pending.

@@ -13,5 +13,6 @@ export { IconButton } from './IconButton';
 export { ActionMenu } from './ActionMenu';
 export { ScreenHeader } from './ScreenHeader';
 export { MediaCover } from './MediaCover';
+export { PlaybackArtwork } from './PlaybackArtwork';
 export { ProgressLine } from './ProgressLine';
 export { SettingsRow } from './SettingsRow';

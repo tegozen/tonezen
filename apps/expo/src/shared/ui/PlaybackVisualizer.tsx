@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Animated, View } from 'react-native';
-import { useTheme } from '@/shared/theme';
+import { useTheme } from '../theme';
 
 // A decorative playback-state animation, not an audio waveform.
 // It never reads samples, microphone input, or audio output.
@@ -9,7 +9,13 @@ const heights = [
   0.61, 0.43, 0.26, 0.48,
 ];
 
-export function PlaybackVisualizer({ playing }: { playing: boolean }) {
+export function PlaybackVisualizer({
+  playing,
+  compact = false,
+}: {
+  playing: boolean;
+  compact?: boolean;
+}) {
   const { colors } = useTheme();
   const [phase] = useState(() => new Animated.Value(0));
 
@@ -30,11 +36,11 @@ export function PlaybackVisualizer({ playing }: { playing: boolean }) {
     <View
       accessibilityLabel={playing ? 'Воспроизведение активно' : 'Воспроизведение приостановлено'}
       style={{
-        height: 118,
+        height: compact ? 90 : 118,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 4,
+        gap: compact ? 3 : 4,
       }}
     >
       {heights.map((height, index) => {
@@ -50,7 +56,7 @@ export function PlaybackVisualizer({ playing }: { playing: boolean }) {
             style={{
               flex: 1,
               maxWidth: 7,
-              height: 100 * height,
+              height: (compact ? 76 : 100) * height,
               borderRadius: 4,
               backgroundColor: colors.accent,
               opacity: index % 3 === 0 ? 0.62 : 0.9,

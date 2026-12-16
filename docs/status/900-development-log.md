@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Reuse Music artwork in expanded Now Playing
+
+Moved the existing animated equalizer into shared UI and created a shared gradient playback-artwork card for the Music tab and Now Playing. Modal upper artwork now matches the tab, with compact bar sizing for short screens. Bottom controls unchanged. Static quality checks and iOS Metro export passed; visual device verification pending.
+
 ## 2026-12-16 — Unify animations for modal-route sheets
 
 Added reusable shared sheet motion: bottom-up eased entrance, animated backdrop, drag-with-finger and spring-back, and downward exit before navigator dismissal. Applied it to FloatingSheet (filter/watch settings and local action menu) and routed Now Playing. Filter Apply/Reset and Watch Save now complete their exit before navigation. Static checks and iOS Metro export passed; device visual gesture verification pending.

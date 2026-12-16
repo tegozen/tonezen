@@ -2,19 +2,17 @@ import { useMemo } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Slider from '@react-native-community/slider';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useActiveMediaItem, useIsPlaying, useProgress } from '@rntp/player';
-import { useTheme, spacing, radius } from '@/shared/theme';
+import { useTheme, spacing } from '@/shared/theme';
 import { useAction, formatTime, requestRefresh } from '@/shared/lib';
 import { useCatalog, useWave } from '@/entities/library/index.runtime';
 import { useDownloads, enqueue, priority } from '@/entities/download/index.runtime';
 import { playQueue, pause, resume, advance, seekTo } from '@/features/playback/index.runtime';
-import { ActionMenu, IconButton, ScreenHeader, useUi } from '@/shared/ui';
-import { PlaybackVisualizer } from './PlaybackVisualizer';
+import { ActionMenu, IconButton, PlaybackArtwork, ScreenHeader, useUi } from '@/shared/ui';
 
 export default function MusicScreen() {
   const ui = useUi();
-  const { colors, artwork } = useTheme();
+  const { colors } = useTheme();
   const current = useActiveMediaItem();
   const playing = useIsPlaying();
   const progress = useProgress();
@@ -97,31 +95,11 @@ export default function MusicScreen() {
         }}
         contentInsetAdjustmentBehavior="never"
       >
-        <View style={{ flex: 1, minHeight: 250, borderRadius: radius.sheet, overflow: 'hidden' }}>
-          <LinearGradient
-            colors={artwork.music}
-            style={{
-              flex: 1,
-              alignItems: 'center',
-              justifyContent: 'center',
-              paddingHorizontal: spacing.lg,
-            }}
-          >
-            <PlaybackVisualizer playing={isCurrentMusic && playing} />
-            <Text
-              style={{
-                color: colors.muted,
-                fontSize: 11,
-                fontWeight: '600',
-                letterSpacing: 2,
-                textTransform: 'uppercase',
-                marginTop: spacing.lg,
-              }}
-            >
-              {isCurrentMusic ? 'Сейчас играет' : 'Моя волна'}
-            </Text>
-          </LinearGradient>
-        </View>
+        <PlaybackArtwork
+          playing={isCurrentMusic && playing}
+          label={isCurrentMusic ? 'Сейчас играет' : 'Моя волна'}
+          style={{ flex: 1, minHeight: 250 }}
+        />
         <View style={{ gap: spacing.xs, alignItems: 'center', paddingHorizontal: spacing.sm }}>
           <Text numberOfLines={2} style={[ui.title, { textAlign: 'center' }]}>
             {featured?.title ?? (isPending ? 'Загрузка библиотеки…' : 'Музыка не найдена')}

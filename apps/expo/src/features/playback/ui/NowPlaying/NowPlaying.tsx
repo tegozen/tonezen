@@ -8,7 +8,7 @@ import { useActiveMediaItem, useIsPlaying, useProgress } from '@rntp/player';
 import { pause, resume, seekBy, seekTo, advance, setSpeed } from '../../model/commands';
 import { readPlan } from '../../model/plan';
 import { useAction, formatTime } from '@/shared/lib';
-import { IconButton, MediaCover, useSheetMotion, useUi } from '@/shared/ui';
+import { IconButton, PlaybackArtwork, useSheetMotion, useUi } from '@/shared/ui';
 
 import { useStyles } from './styles';
 import { SeekButton } from './SeekButton';
@@ -70,15 +70,11 @@ export function NowPlaying({ onClose }: Props) {
             <IconButton icon="chevron-down" label="Свернуть" onPress={() => dismiss()} />
           </View>
           <View style={{ flex: 1, justifyContent: 'space-evenly', gap: contentGap }}>
-            <MediaCover
-              title={item?.title ?? 'Аудио'}
-              music
-              style={{
-                width: coverSize,
-                height: coverSize,
-                alignSelf: 'center',
-                borderRadius: 24,
-              }}
+            <PlaybackArtwork
+              playing={playing}
+              label="Сейчас играет"
+              compact={coverSize < 190}
+              style={{ width: coverSize, height: coverSize, alignSelf: 'center' }}
             />
             <View style={{ alignItems: 'center', gap: 6 }}>
               <Text numberOfLines={2} style={[ui.title, { textAlign: 'center' }]}>
