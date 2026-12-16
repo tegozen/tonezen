@@ -13,4 +13,3 @@ export { ScreenHeader } from './ScreenHeader';
 export { MediaCover } from './MediaCover';
 export { ProgressLine } from './ProgressLine';
 export { SettingsRow } from './SettingsRow';
-export { ChoiceChip } from './ChoiceChip';

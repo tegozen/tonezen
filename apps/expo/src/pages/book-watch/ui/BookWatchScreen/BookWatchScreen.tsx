@@ -10,7 +10,7 @@ import {
 } from '@/entities/book-watch/index.runtime';
 import { useSession } from '@/shared/auth';
 
-import { Page, Button, ChoiceChip, ActionMenu, useUi } from '@/shared/ui';
+import { Page, Button, SegmentedControl, ActionMenu, useUi } from '@/shared/ui';
 export default function BookWatchScreen() {
   const ui = useUi();
   const { session } = useSession();
@@ -58,23 +58,16 @@ export default function BookWatchScreen() {
         }}
       />
       <Text style={ui.muted}>Новинки ваших циклов и результаты проверки сайтов.</Text>
-      <View style={ui.row}>
-        {(
-          [
-            ['active', 'Активные'],
-            ['completed', 'Выполненные'],
-            ['errors', 'Ошибки'],
-            ['all', 'Все'],
-          ] as const
-        ).map(([key, title]) => (
-          <ChoiceChip
-            key={key}
-            title={title}
-            selected={filter === key}
-            onPress={() => setFilter(key)}
-          />
-        ))}
-      </View>
+      <SegmentedControl
+        options={[
+          { value: 'active', label: 'Активные' },
+          { value: 'completed', label: 'Выполненные' },
+          { value: 'errors', label: 'Ошибки' },
+          { value: 'all', label: 'Все' },
+        ]}
+        value={filter}
+        onChange={setFilter}
+      />
       {!events.length ? <Text style={ui.muted}>Для выбранного фильтра событий нет.</Text> : null}
       {events.map((event) => (
         <View key={event.id} style={ui.card}>
