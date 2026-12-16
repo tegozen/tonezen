@@ -50,7 +50,7 @@ export default function ProfileScreen() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Настройки аккаунта"
-        onPress={() => router.push('/account')}
+        onPress={() => router.push('/(tabs)/profile/account')}
       >
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           {profile.data?.avatar_url ? (
@@ -77,7 +77,7 @@ export default function ProfileScreen() {
           <IconButton
             icon="chevron-forward"
             label="Аккаунт"
-            onPress={() => router.push('/account')}
+            onPress={() => router.push('/(tabs)/profile/account')}
           />
         </Card>
       </Pressable>
@@ -105,14 +105,14 @@ export default function ProfileScreen() {
           title="Оформление"
           subtitle="Темы и режим интерфейса"
           icon="color-palette-outline"
-          onPress={() => router.push('/appearance')}
+          onPress={() => router.push('/(tabs)/profile/appearance')}
         />
         <View style={ui.separator} />
         <SettingsRow
           title="Хранилище"
           subtitle="Офлайн-файлы на устройстве"
           icon="folder-outline"
-          onPress={() => router.push('/storage')}
+          onPress={() => router.push('/(tabs)/profile/storage')}
         />
         <View style={ui.separator} />
         <SettingsRow
@@ -120,7 +120,7 @@ export default function ProfileScreen() {
           subtitle="Отслеживание продолжений циклов"
           icon="notifications-outline"
           badge={watches.data?.unread_count}
-          onPress={() => router.push('/book-watch')}
+          onPress={() => router.push('/(tabs)/profile/book-watch')}
         />
         <View style={ui.separator} />
         <SettingsRow

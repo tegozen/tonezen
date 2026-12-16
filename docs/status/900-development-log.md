@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Preserve tab bar and tab selection on detail screens
+
+Moved Books (cycles, books) and Profile (account, appearance, storage, Book Watch) detail routes under nested tab stacks. Common tabs/mini player stay mounted, owning tab remains active during nested navigation, and transparent sheets remain root modals. Updated navigation and push-notification destinations; iOS Metro export, TypeScript, ESLint, Steiger, formatting and git diff --check passed; interactive navigation remains unverified.
+
 ## 2026-12-16 — Present Book Watch settings in shared sheet
 
 Aligned the Expo Book Watch settings presentation with Kotlin dialog behavior: transparent-modal route, scrollable and keyboard-aware FloatingSheet form, fixed separated Save footer, dismiss on backdrop/drag and close after successful save. Preserved existing validation, query editing and global check toggle; typecheck, lint, Steiger and format checks passed; no simulator visual verification.

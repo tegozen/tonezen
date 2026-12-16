@@ -22,7 +22,7 @@ export function NavigationGate() {
       consumed.add(response.notification.request.identifier);
       await Notifications.clearLastNotificationResponseAsync();
       router.navigate('/(tabs)/profile');
-      router.push('/book-watch');
+      router.push('/(tabs)/profile/book-watch');
     }
     void Notifications.getLastNotificationResponseAsync().then(consume);
     const sub = Notifications.addNotificationResponseReceivedListener((response) => {

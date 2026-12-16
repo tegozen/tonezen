@@ -113,7 +113,9 @@ export default function CycleScreen() {
                           1000,
                       )
                 }
-                onPress={() => router.push({ pathname: '/book/[id]', params: { id: book.id } })}
+                onPress={() =>
+                  router.push({ pathname: '/(tabs)/books/book/[id]', params: { id: book.id } })
+                }
               />
             );
           })

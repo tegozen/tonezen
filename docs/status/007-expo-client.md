@@ -1,5 +1,9 @@
 # 007 — Expo client
 
+## Persistent bottom tabs for nested routes — 2026-12-16
+
+Moved ordinary Expo detail routes into tab-owned nested stacks instead of the root stack: Books owns cycle and book details; Profile owns Account, Appearance, Storage, and New Books. Each nested stack retains the shared `StackHeader` with right-side overflow actions. The mini player is mounted once in the persistent tab bar above bottom navigation. React Navigation keeps the parent tab selected while displaying its stack screens, removing manual URL-based highlight workarounds. The root stack now contains authentication, index, and transparent filter/Book Watch settings modals only; modals continue to overlay the tab context. Updated all internal navigation targets and notification handling to the new scoped routes without changing API endpoints. TypeScript, ESLint, Steiger, formatting, git diff --check and iOS Metro export passed; interactive navigation/visual verification remains pending.
+
 ## Book Watch settings floating sheet — 2026-12-16
 
 Compared Android `BookWatchSettingsDialog`/`BookWatchSettingsOverlay`: these settings are presented as an AlertDialog in the Kotlin client, not a detail page. The Expo `/watch/[id]` route now uses the same transparent-modal presentation as the library filter and renders its editing form inside the shared `FloatingSheet`, with the title in the sheet, scrollable content, keyboard-aware positioning, and a separated pinned Save footer. Closing the backdrop or dragging the handle dismisses edits; successful Save persists and closes, while validation or server errors keep the sheet open. The root mini player is suppressed behind this modal. This changes presentation only, retaining the existing Expo form fields/global check toggle rather than reworking the provider-specific Kotlin options. Static checks only; keyboard and simulator appearance unverified.

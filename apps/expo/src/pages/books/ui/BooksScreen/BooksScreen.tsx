@@ -134,7 +134,9 @@ export default function BooksScreen() {
               disabled={action.isPending}
               active={tracks.some((track) => track.id === current?.mediaId)}
               playing={playing}
-              onOpen={() => router.push({ pathname: '/cycle/[id]', params: { id: item.id } })}
+              onOpen={() =>
+                router.push({ pathname: '/(tabs)/books/cycle/[id]', params: { id: item.id } })
+              }
               onPlay={() =>
                 action.mutate(async () => {
                   if (tracks.some((track) => track.id === current?.mediaId)) {
