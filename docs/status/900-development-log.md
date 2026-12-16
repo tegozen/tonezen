@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Make shared switch a full-row touch target
+
+Changed the shared Expo Switch to use an accessible full-card press target with a visual-only native switch, centered vertically across both label and subtitle. Preserved explicit-save state behavior; visual verification remains pending.
+
 ## 2026-12-16 — Use shared switch for Book Watch enablement
 
 Added the themed accessible shared/ui Switch and replaced the cycle checking enabled/disabled Button with a controlled toggle. Preserved draft and explicit Save behavior; checked other pages for similar binary buttons. TypeScript, ESLint, Steiger, Prettier and git diff --check passed; runtime not verified.

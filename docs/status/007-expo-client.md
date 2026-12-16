@@ -1,5 +1,9 @@
 # 007 — Expo client
 
+## Full-row switch interaction — 2026-12-16
+
+The shared Expo Switch now treats its entire card, label and description as one accessible switch target. A noninteractive native switch renders the checked state, avoiding nested press handlers/double toggles; the thumb is centered against the full card rather than the label line. Press feedback, disabled styling and controlled Save behavior remain. Static checks only; tactile/visual device verification is pending.
+
 ## Shared switch for Book Watch settings — 2026-12-16
 
 Replaced the faux enabled/disabled button in Book Watch cycle settings with a controlled, themed shared/ui Switch backed by React Native native Switch semantics. Draft enabled state and Save persistence are unchanged; the switch is disabled while saving and clears the stale saved hint on change. Checked other Expo screens for binary button toggles; the notifications permission action is a one-shot request rather than a persistent switch. No Kotlin changes. Static quality checks only; visual/device interaction unverified.
