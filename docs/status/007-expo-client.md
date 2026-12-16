@@ -1,5 +1,9 @@
 # 007 — Expo client
 
+## One reusable playback content UI for Music and Now Playing — 2026-12-16
+
+The main Music tab player is now the sole source of truth for the common player content. Extracted `features/playback/ui/PlayerContent` rendering the same gradient artwork/visualizer, title and artist, time and scrubber, and five controls (−15, previous, Play/Pause, next, +15). Both the Music page and `/now-playing` render this **same component without visual variants**: no differing artwork sizes, spacing, button sizes or elapsed/remaining time layout. Only the surrounding route/modal chrome and active data/action callbacks differ: the Music page retains the Wave start/resume fallback when no music is active, while expanded Now Playing controls its actual active queue. Removed the entire playback-speed panel from the modal (and its state and `setSpeed` mutation) as requested. The same seek commands and disabled states apply to controls. TypeScript, ESLint, FSD, Prettier, whitespace checks and iOS Metro export passed; device visual verification pending.
+
 ## Music tab ±15 second seek controls — 2026-12-16
 
 The full Music screen now shows the same `SeekButton` controls as expanded Now Playing: −15 seconds before Previous track, +15 seconds after Next track, with the original Play/Pause in the center. Both use `seekBy`, which clamps and checkpoints the new position. The buttons are disabled when no music track is active or a playback action is pending, avoiding seeking into a different audiobook session. The five-button row uses compact spacing to fit standard phone widths. `SeekButton` is exposed through the playback feature public UI entry point and gains an optional accessible disabled state. TypeScript, ESLint, Steiger, Prettier, and git diff --check passed; visual simulator verification pending.

@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — One player component for Music and Now Playing
+
+Extracted the Music-tab playback UI into shared feature PlayerContent and reused it identically in Now Playing: equalizer artwork, metadata, progress, ±15, previous/play/next. Removed playback-speed selector from modal and visual variants between renderers. Only shells and data/control callbacks vary. Static checks and iOS Metro export passed; device appearance not yet verified.
+
 ## 2026-12-16 — Add ±15 second seek controls to Music
 
 Added the shared playback SeekButtons at both ends of the Music screen control row, disabled when playback is not the active music item. The same seekBy command as Now Playing preserves position checkpoints. Static checks passed; device visual validation pending.

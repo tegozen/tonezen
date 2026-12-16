@@ -1,17 +1,15 @@
 import { useTheme } from '@/shared/theme';
-import { useState } from 'react';
-import { Animated, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Slider from '@react-native-community/slider';
 import { useQuery } from '@tanstack/react-query';
 import { useActiveMediaItem, useIsPlaying, useProgress } from '@rntp/player';
-import { pause, resume, seekBy, seekTo, advance, setSpeed } from '../../model/commands';
+import { pause, resume, seekBy, seekTo, advance } from '../../model/commands';
 import { readPlan } from '../../model/plan';
-import { useAction, formatTime } from '@/shared/lib';
-import { IconButton, PlaybackArtwork, useSheetMotion, useUi } from '@/shared/ui';
+import { useAction } from '@/shared/lib';
+import { IconButton, useSheetMotion, useUi } from '@/shared/ui';
 
 import { useStyles } from './styles';
-import { SeekButton } from './SeekButton';
+import { PlayerContent } from '../PlayerContent/PlayerContent';
 interface Props {
   onClose: () => void;
 }
@@ -23,11 +21,6 @@ export function NowPlaying({ onClose }: Props) {
   const playing = useIsPlaying();
   const progress = useProgress();
   const action = useAction();
-  const [speed, updateSpeed] = useState(1);
-  const { height: windowHeight } = useWindowDimensions();
-  const compact = windowHeight < 740;
-  const coverSize = Math.min(280, Math.max(132, windowHeight * (compact ? 0.22 : 0.29)));
-  const contentGap = compact ? 10 : 18;
   const { offset, backdropOpacity, panHandlers, dismiss } = useSheetMotion({
     onClose,
     capture: true,
@@ -69,106 +62,23 @@ export function NowPlaying({ onClose }: Props) {
             <Text style={ui.heading}>Сейчас играет</Text>
             <IconButton icon="chevron-down" label="Свернуть" onPress={() => dismiss()} />
           </View>
-          <View style={{ flex: 1, justifyContent: 'space-evenly', gap: contentGap }}>
-            <PlaybackArtwork
-              playing={playing}
-              label="Сейчас играет"
-              compact={coverSize < 190}
-              style={{ width: coverSize, height: coverSize, alignSelf: 'center' }}
-            />
-            <View style={{ alignItems: 'center', gap: 6 }}>
-              <Text numberOfLines={2} style={[ui.title, { textAlign: 'center' }]}>
-                {item?.title ?? 'Воспроизведение'}
-              </Text>
-              <Text
-                numberOfLines={2}
-                style={[ui.text, { color: colors.accent, textAlign: 'center' }]}
-              >
-                {item?.artist}
-              </Text>
-            </View>
-            <View>
-              <Slider
-                accessibilityLabel="Позиция воспроизведения"
-                minimumValue={0}
-                maximumValue={Math.max(1, progress.duration)}
-                value={progress.position}
-                minimumTrackTintColor={colors.accent}
-                maximumTrackTintColor={colors.border}
-                thumbTintColor={colors.accent}
-                onSlidingComplete={(position) => action.mutate(() => seekTo(position))}
-              />
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <Text style={ui.muted}>{formatTime(progress.position)}</Text>
-                <Text style={ui.muted}>
-                  −{formatTime(Math.max(0, progress.duration - progress.position))}
-                </Text>
-              </View>
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
-              <SeekButton seconds={-15} onPress={() => action.mutate(() => seekBy(-15))} />
-              <IconButton
-                icon="play-skip-back"
-                label="Предыдущая"
-                disabled={!plan.data || plan.data.index <= 0}
-                onPress={() => action.mutate(() => advance(-1))}
-              />
-              <IconButton
-                filled
-                size={64}
-                icon={playing ? 'pause' : 'play'}
-                label={playing ? 'Пауза' : 'Продолжить'}
-                onPress={() => action.mutate(playing ? pause : resume)}
-              />
-              <IconButton
-                icon="play-skip-forward"
-                label="Следующая"
-                disabled={!plan.data || plan.data.index >= plan.data.ids.length - 1}
-                onPress={() => action.mutate(() => advance())}
-              />
-              <SeekButton seconds={15} onPress={() => action.mutate(() => seekBy(15))} />
-            </View>
-            <View style={{ gap: 12 }}>
-              <Text style={[ui.muted, { textAlign: 'center' }]}>Скорость воспроизведения</Text>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'center',
-                  flexWrap: 'wrap',
-                  gap: 8,
-                }}
-              >
-                {[0.75, 1, 1.25, 1.5, 2].map((value) => (
-                  <Pressable
-                    key={value}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: speed === value }}
-                    onPress={() =>
-                      action.mutate(async () => {
-                        await setSpeed(value);
-                        updateSpeed(value);
-                      })
-                    }
-                    style={{
-                      padding: 12,
-                      borderRadius: 20,
-                      backgroundColor: speed === value ? colors.accent : colors.canvas,
-                    }}
-                  >
-                    <Text style={[ui.text, speed === value && { color: colors.onAccent }]}>
-                      {value}×
-                    </Text>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
-          </View>
+          <PlayerContent
+            title={item?.title ?? 'Воспроизведение'}
+            artist={item?.artist ?? ''}
+            label="Сейчас играет"
+            playing={playing}
+            position={progress.position}
+            duration={progress.duration}
+            canSeek={!!item && !action.isPending}
+            canPlay={!!item && !action.isPending}
+            canPrevious={!!plan.data && plan.data.index > 0 && !action.isPending}
+            canNext={!!plan.data && plan.data.index < plan.data.ids.length - 1 && !action.isPending}
+            onSeek={(seconds) => action.mutate(() => seekTo(seconds))}
+            onSeekBy={(seconds) => action.mutate(() => seekBy(seconds))}
+            onPlayPause={() => action.mutate(playing ? pause : resume)}
+            onPrevious={() => action.mutate(() => advance(-1))}
+            onNext={() => action.mutate(() => advance())}
+          />
         </SafeAreaView>
       </Animated.View>
     </View>

@@ -1,10 +1,9 @@
 import { useMemo } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Slider from '@react-native-community/slider';
 import { useActiveMediaItem, useIsPlaying, useProgress } from '@rntp/player';
-import { useTheme, spacing } from '@/shared/theme';
-import { useAction, formatTime, requestRefresh } from '@/shared/lib';
+import { spacing } from '@/shared/theme';
+import { useAction, requestRefresh } from '@/shared/lib';
 import { useCatalog, useWave } from '@/entities/library/index.runtime';
 import { useDownloads, enqueue, priority } from '@/entities/download/index.runtime';
 import {
@@ -15,12 +14,11 @@ import {
   seekTo,
   seekBy,
 } from '@/features/playback/index.runtime';
-import { ActionMenu, IconButton, PlaybackArtwork, ScreenHeader, useUi } from '@/shared/ui';
-import { SeekButton } from '@/features/playback';
+import { ActionMenu, ScreenHeader, useUi } from '@/shared/ui';
+import { PlayerContent } from '@/features/playback';
 
 export default function MusicScreen() {
   const ui = useUi();
-  const { colors } = useTheme();
   const current = useActiveMediaItem();
   const playing = useIsPlaying();
   const progress = useProgress();
@@ -103,77 +101,23 @@ export default function MusicScreen() {
         }}
         contentInsetAdjustmentBehavior="never"
       >
-        <PlaybackArtwork
-          playing={isCurrentMusic && playing}
+        <PlayerContent
+          title={featured?.title ?? (isPending ? 'Загрузка библиотеки…' : 'Музыка не найдена')}
+          artist={featured?.artist || 'Tonezen · Моя волна'}
           label={isCurrentMusic ? 'Сейчас играет' : 'Моя волна'}
-          style={{ flex: 1, minHeight: 250 }}
+          playing={isCurrentMusic && playing}
+          position={position}
+          duration={duration}
+          canSeek={isCurrentMusic && !action.isPending}
+          canPlay={!action.isPending && !!wave.length}
+          canPrevious={isCurrentMusic && !action.isPending}
+          canNext={isCurrentMusic && !action.isPending}
+          onSeek={(seconds) => action.mutate(() => seekTo(seconds))}
+          onSeekBy={(seconds) => action.mutate(() => seekBy(seconds))}
+          onPrevious={() => action.mutate(() => advance(-1))}
+          onNext={() => action.mutate(() => advance())}
+          onPlayPause={playWave}
         />
-        <View style={{ gap: spacing.xs, alignItems: 'center', paddingHorizontal: spacing.sm }}>
-          <Text numberOfLines={2} style={[ui.title, { textAlign: 'center' }]}>
-            {featured?.title ?? (isPending ? 'Загрузка библиотеки…' : 'Музыка не найдена')}
-          </Text>
-          <Text numberOfLines={1} style={ui.muted}>
-            {featured?.artist || 'Tonezen · Моя волна'}
-          </Text>
-        </View>
-        <View style={{ gap: spacing.xs }}>
-          <Slider
-            accessibilityLabel="Позиция воспроизведения"
-            disabled={!isCurrentMusic || !duration}
-            minimumValue={0}
-            maximumValue={Math.max(1, duration)}
-            value={position}
-            minimumTrackTintColor={colors.accent}
-            maximumTrackTintColor={colors.border}
-            thumbTintColor={colors.accent}
-            onSlidingComplete={(seconds) => action.mutate(() => seekTo(seconds))}
-          />
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={ui.muted}>{formatTime(position)}</Text>
-            <Text style={ui.muted}>{formatTime(duration)}</Text>
-          </View>
-        </View>
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'center',
-            alignItems: 'center',
-            gap: spacing.sm,
-          }}
-        >
-          <SeekButton
-            seconds={-15}
-            disabled={!isCurrentMusic || action.isPending}
-            onPress={() => action.mutate(() => seekBy(-15))}
-          />
-          <IconButton
-            icon="play-skip-back"
-            label="Предыдущий трек"
-            size={52}
-            disabled={!isCurrentMusic || action.isPending}
-            onPress={() => action.mutate(() => advance(-1))}
-          />
-          <IconButton
-            filled
-            size={72}
-            icon={isCurrentMusic && playing ? 'pause' : 'play'}
-            label={isCurrentMusic && playing ? 'Пауза' : 'Воспроизвести'}
-            onPress={playWave}
-            disabled={action.isPending || !wave.length}
-          />
-          <IconButton
-            icon="play-skip-forward"
-            label="Следующий трек"
-            size={52}
-            disabled={!isCurrentMusic || action.isPending}
-            onPress={() => action.mutate(() => advance())}
-          />
-          <SeekButton
-            seconds={15}
-            disabled={!isCurrentMusic || action.isPending}
-            onPress={() => action.mutate(() => seekBy(15))}
-          />
-        </View>
       </ScrollView>
     </SafeAreaView>
   );
