@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Stop cycle Play from animating pull-to-refresh
+
+Split Books tab's refresh and playback mutation states. Only manual pull updates FlashList `refreshing`, and playback no longer invalidates all queries on success. No tests, builds or simulator verification performed.
+
 ## 2026-12-16 — Safe-area content padding and destructive download confirmations
 
 Changed Auth scroll layout to fill the screen and apply top/bottom safe-area insets to the scrolling content, not outside the scroll viewport. Added explicit confirmations for single download deletion, cancellation/removal of partial files, cancel-all downloads, chapter download deletion, and chapter progress overrides. No commands, tests, builds, or runtime checks performed.

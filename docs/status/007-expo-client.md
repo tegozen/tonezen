@@ -1,5 +1,9 @@
 # 007 — Expo client
 
+## Cycle Play no longer triggers library pull-to-refresh — 2026-12-16
+
+The Books tab accidentally shared one `useAction()` mutation state between cycle Play/Pause and the list's `refreshing` prop. Every Play initiated the FlashList refresh spinner/pull animation, and `useAction` also invalidated all queries after playback commands. Playback now has a non-invalidating action, while an independent refresh action alone drives `FlashList.refreshing` and `onRefresh`; manual refresh already performs its own cache invalidation. The playback state hooks still update the corresponding Play/Pause buttons. This is a targeted source fix; tests, builds and simulator visual verification have not been run.
+
 ## Authentication safe-area layout and offline session survival — 2026-12-16
 
 The auth screen uses a full-screen `ScrollView` within a `KeyboardAvoidingView`, with the top/bottom device safe-area insets applied **inside its content padding** (plus an extra scroll-bottom reserve). The safe area does not shrink or clip the scrolling viewport; the entire form and actions can scroll through the safe-area space and remain visible above the home indicator/keyboard. «Забыли пароль?» is now an accessible text-only action **under** the form card, not a secondary filled/bordered button inside the form; login and signup/recovery flows otherwise retain their existing fields and validation.

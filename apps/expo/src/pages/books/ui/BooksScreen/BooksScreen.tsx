@@ -16,7 +16,8 @@ export default function BooksScreen() {
   const catalog = useCatalog();
   const downloads = useDownloads();
   const heads = useProgress();
-  const action = useAction();
+  const action = useAction({ invalidate: false });
+  const refreshAction = useAction({ invalidate: false });
   const current = useActiveMediaItem();
   const playing = useIsPlaying();
   const params = useLocalSearchParams<{ downloaded?: string; recent?: string }>();
@@ -84,8 +85,8 @@ export default function BooksScreen() {
         numColumns={2}
         keyExtractor={(item) => item.id}
         contentContainerStyle={ui.content}
-        refreshing={action.isPending}
-        onRefresh={() => action.mutate(requestRefresh)}
+        refreshing={refreshAction.isPending}
+        onRefresh={() => refreshAction.mutate(requestRefresh)}
         ListEmptyComponent={
           <Text style={ui.muted}>
             {catalog.isPending
