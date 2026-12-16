@@ -1,5 +1,6 @@
+import { useTheme, sizing, spacing, radius, typography, opacity } from '../theme';
 import { Pressable, Text } from 'react-native';
-import { colors } from '../config/theme';
+
 export function ChoiceChip({
   title,
   selected,
@@ -9,23 +10,24 @@ export function ChoiceChip({
   selected: boolean;
   onPress: () => void;
 }) {
+  const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
       style={({ pressed }) => ({
-        minHeight: 44,
-        paddingHorizontal: 16,
+        minHeight: sizing.touch,
+        paddingHorizontal: spacing.md,
         paddingVertical: 12,
-        borderRadius: 22,
-        backgroundColor: selected ? colors.teal : colors.raised,
+        borderRadius: radius.pill,
+        backgroundColor: selected ? colors.accent : colors.surface,
         borderWidth: 1,
-        borderColor: selected ? colors.teal : colors.border,
-        opacity: pressed ? 0.65 : 1,
+        borderColor: selected ? colors.accent : colors.border,
+        opacity: pressed ? opacity.pressed : 1,
       })}
     >
-      <Text style={{ color: selected ? colors.background : colors.secondary, fontSize: 14 }}>
+      <Text style={{ color: selected ? colors.onAccent : colors.muted, ...typography.body }}>
         {title}
       </Text>
     </Pressable>

@@ -7,8 +7,9 @@ import { useSession, changePassword } from '@/shared/auth';
 
 import { useFormAction, validateFields, required, passwordError } from '@/shared/lib';
 import { updateProfile, selectAvatar } from '@/entities/profile';
-import { Page, Field, Button, Card, ui } from '@/shared/ui';
+import { Page, Field, Button, Card, useUi } from '@/shared/ui';
 export default function AccountScreen() {
+  const ui = useUi();
   const { session } = useSession();
   const action = useFormAction();
   const referral = useQuery({

@@ -1,3 +1,4 @@
+import { useTheme } from '../theme';
 import { useEffect, useId, useState, useSyncExternalStore } from 'react';
 import { Animated, Keyboard, Platform, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -5,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getActiveToastHost, getToastEntries, registerToastHost, subscribeToasts } from './manager';
 import type { ToastEntry } from './manager';
 import { useToastGesture } from './useToastGesture';
-import { styles, tones, icons } from './styles';
+import { styles, icons } from './styles';
 function ToastCard({
   entry,
   depth,
@@ -15,6 +16,7 @@ function ToastCard({
   depth: number;
   onHeight: (height: number) => void;
 }) {
+  const { feedback: tones } = useTheme();
   const { opacity, position, move, responder, dismiss } = useToastGesture(entry, depth);
   const tone = entry.tone ?? 'info';
   return (

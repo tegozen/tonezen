@@ -1,7 +1,8 @@
+import { useTheme } from '@/shared/theme';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { IconButton, MediaCover, ui } from '@/shared/ui';
-import { colors } from '@/shared/config';
+import { IconButton, MediaCover, useUi } from '@/shared/ui';
+
 interface Props {
   title: string;
   count: number;
@@ -22,6 +23,8 @@ export function CycleCard({
   onPlay,
   resumeLabel,
 }: Props) {
+  const ui = useUi();
+  const { colors } = useTheme();
   return (
     <View style={[ui.gridCell, { padding: 8 }]}>
       <View>
@@ -34,7 +37,7 @@ export function CycleCard({
         </Pressable>
         {downloaded ? (
           <View style={{ position: 'absolute', top: 10, left: 10 }}>
-            <Ionicons name="checkmark-circle" size={20} color={colors.teal} />
+            <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
           </View>
         ) : null}
         <View pointerEvents="none" style={{ position: 'absolute', bottom: 14, left: 12 }}>

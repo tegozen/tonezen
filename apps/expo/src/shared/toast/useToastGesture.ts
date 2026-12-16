@@ -1,3 +1,4 @@
+import { motion } from '../theme';
 import { useEffect, useState } from 'react';
 import { Animated, PanResponder, useWindowDimensions } from 'react-native';
 import { getToastEntries, dismissToasts, dismissToast } from './manager';
@@ -15,10 +16,10 @@ export function useToastGesture(entry: ToastEntry, depth: number) {
     setExiting(true);
     const clearedIds = all ? getToastEntries().map((toast) => toast.id) : [];
     Animated.parallel([
-      Animated.timing(opacity, { toValue: 0, duration: 220, useNativeDriver: true }),
+      Animated.timing(opacity, { toValue: 0, duration: motion.exit, useNativeDriver: true }),
       Animated.timing(move, {
         toValue: { x: all ? 0 : direction * width, y: all ? 150 : 0 },
-        duration: 220,
+        duration: motion.exit,
         useNativeDriver: true,
       }),
     ]).start(({ finished }) => {
@@ -64,7 +65,7 @@ export function useToastGesture(entry: ToastEntry, depth: number) {
   useEffect(() => {
     const animation = Animated.timing(opacity, {
       toValue: 1,
-      duration: 200,
+      duration: motion.enter,
       useNativeDriver: true,
     });
     animation.start();
@@ -78,12 +79,12 @@ export function useToastGesture(entry: ToastEntry, depth: number) {
     const timer = setTimeout(() => {
       if (exiting) return;
       setExiting(true);
-      Animated.timing(opacity, { toValue: 0, duration: 220, useNativeDriver: true }).start(
+      Animated.timing(opacity, { toValue: 0, duration: motion.exit, useNativeDriver: true }).start(
         ({ finished }) => {
           if (finished) dismissToast(entry.id);
         },
       );
-    }, entry.duration ?? 4000);
+    }, entry.duration ?? motion.toast);
     return () => clearTimeout(timer);
   }, [active, dragging, entry.duration, entry.id, opacity, exiting]);
   return { opacity, position, move, responder, dismiss: () => finish(1) };

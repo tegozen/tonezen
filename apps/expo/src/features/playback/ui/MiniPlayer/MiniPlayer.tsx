@@ -5,8 +5,9 @@ import { useAction } from '@/shared/lib';
 import { pause, resume } from '../../model/commands';
 import { NowPlaying } from '../NowPlaying/NowPlaying';
 import { IconButton, MediaCover, ProgressLine } from '@/shared/ui';
-import { styles } from './styles';
+import { useStyles } from './styles';
 export function MiniPlayer() {
+  const styles = useStyles();
   const item = useActiveMediaItem();
   const playing = useIsPlaying();
   const progress = useProgress();

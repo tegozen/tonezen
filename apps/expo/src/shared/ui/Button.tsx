@@ -1,6 +1,7 @@
+import { useTheme } from '../theme';
 import { ActivityIndicator, Pressable, Text } from 'react-native';
-import { colors } from '../config/theme';
-import { ui } from './styles';
+
+import { useUi } from './styles';
 interface Props {
   title: string;
   onPress: () => void;
@@ -9,6 +10,8 @@ interface Props {
   loading?: boolean;
 }
 export function Button({ title, onPress, disabled, secondary, loading }: Props) {
+  const ui = useUi();
+  const { colors } = useTheme();
   const blocked = disabled || loading;
   return (
     <Pressable
@@ -24,7 +27,7 @@ export function Button({ title, onPress, disabled, secondary, loading }: Props) 
       ]}
     >
       {loading ? (
-        <ActivityIndicator size="small" color={secondary ? colors.teal : colors.background} />
+        <ActivityIndicator size="small" color={secondary ? colors.accent : colors.onAccent} />
       ) : null}
       <Text style={[ui.buttonText, secondary && ui.secondaryText]}>{title}</Text>
     </Pressable>

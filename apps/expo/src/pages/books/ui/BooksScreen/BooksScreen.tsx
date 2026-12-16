@@ -10,8 +10,9 @@ import { bookTracks, useCatalog, useProgress } from '@/entities/library/index.ru
 import { router } from 'expo-router';
 import { useDownloads } from '@/entities/download/index.runtime';
 import { playCycle, playbackDecisions } from '@/features/playback/index.runtime';
-import { Field, ScreenHeader, IconButton, ui } from '@/shared/ui';
+import { Field, ScreenHeader, IconButton, useUi } from '@/shared/ui';
 export default function BooksScreen() {
+  const ui = useUi();
   const catalog = useCatalog();
   const downloads = useDownloads();
   const heads = useProgress();

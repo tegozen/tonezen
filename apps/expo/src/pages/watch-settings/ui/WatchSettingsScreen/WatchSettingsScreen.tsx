@@ -6,8 +6,9 @@ import { useCatalog } from '@/entities/library/index.runtime';
 import { useWatches, saveWatch } from '@/entities/book-watch/index.runtime';
 import { useSession } from '@/shared/auth';
 
-import { Page, Button, Field, ui } from '@/shared/ui';
+import { Page, Button, Field, useUi } from '@/shared/ui';
 export default function WatchSettingsScreen() {
+  const ui = useUi();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useSession();
   const { data: catalog } = useCatalog();

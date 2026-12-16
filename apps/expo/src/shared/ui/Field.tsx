@@ -1,10 +1,11 @@
+import { useTheme } from '../theme';
 import { useRef, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import type { TextInputProps, TextInputInstance } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../config/theme';
+
 import { FloatingLabel } from './FloatingLabel';
-import { fieldStyles as styles } from './fieldStyles';
+import { useFieldStyles } from './fieldStyles';
 interface Props extends Omit<TextInputProps, 'value' | 'onChangeText'> {
   label: string;
   value: string;
@@ -29,6 +30,8 @@ export function Field({
   style,
   ...props
 }: Props) {
+  const styles = useFieldStyles();
+  const { colors, mode } = useTheme();
   const input = useRef<TextInputInstance>(null);
   const [focused, setFocused] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -53,6 +56,7 @@ export function Field({
             invalid={!!error}
           />
           <TextInput
+            keyboardAppearance={mode}
             autoCorrect={false}
             spellCheck={false}
             autoCapitalize={email || secure ? 'none' : 'sentences'}
@@ -67,7 +71,7 @@ export function Field({
             editable={editable}
             secureTextEntry={!!secure && !visible}
             multiline={multiline}
-            selectionColor={colors.teal}
+            selectionColor={colors.accent}
             underlineColorAndroid="transparent"
             onFocus={(event) => {
               setFocused(true);
@@ -91,7 +95,7 @@ export function Field({
             <Ionicons
               name={visible ? 'eye-off-outline' : 'eye-outline'}
               size={22}
-              color={colors.secondary}
+              color={colors.muted}
             />
           </Pressable>
         ) : null}

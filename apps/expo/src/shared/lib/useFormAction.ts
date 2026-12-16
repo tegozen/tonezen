@@ -3,7 +3,7 @@ import { useAction } from './useAction';
 import type { FieldErrors } from './fieldErrors';
 export function useFormAction() {
   const [errors, setErrors] = useState<FieldErrors>({});
-  const action = useAction(setErrors);
+  const action = useAction({ onFieldError: setErrors });
   return {
     ...action,
     mutate: (run: () => Promise<unknown>) => {

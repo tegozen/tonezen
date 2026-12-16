@@ -1,8 +1,9 @@
 import { Text } from 'react-native';
-import { Page, Field, Button, Card, Notice, ui } from '@/shared/ui';
+import { Page, Field, Button, Card, Notice, useUi } from '@/shared/ui';
 import { useAuthForm } from '../../model/useAuthForm';
 import { AuthIntro } from './AuthIntro';
 export default function AuthScreen() {
+  const ui = useUi();
   const { values, mode, verified, sent, action, change, changeMode, submit, verify } =
     useAuthForm();
   return (

@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Themeable Expo design system
+
+Added semantic design tokens, two default light/dark themes, system/explicit modes and persisted per-mode choices with an Appearance page. Migrated static styles/colors across all UI, navigation, keyboard, player and toasts; added a literal-color lint guard and design-system guide. TypeScript/ESLint/FSD/formatting passed. Native automatic appearance/splash config awaits rebuild; no tests/build/runtime/computer use.
+
 ## 2026-12-16 — Input validation errors and shared toasts
 
 Adapted PPFMAA toast queue/stack/gesture presentation with keyboard/safe-area and Modal hosts. Form validation and attributable backend errors bind to individual inputs; general action/query/runtime/player errors go to toasts. Removed page-level error banners; preserved per-download status placement and UI-free playback events. TypeScript/ESLint/FSD/formatting and diff whitespace checks passed; no tests/builds/runtime/computer use.

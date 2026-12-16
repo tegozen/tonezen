@@ -1,10 +1,11 @@
+import { useTheme } from '../theme';
 import { ToastHost } from '../toast';
 import { useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { IconButton } from './IconButton';
-import { ui } from './styles';
-import { colors } from '../config/theme';
+import { useUi } from './styles';
+
 export interface MenuAction {
   title: string;
   onPress: () => void;
@@ -18,12 +19,14 @@ export function ActionMenu({
   actions: MenuAction[];
   label?: string;
 }) {
+  const ui = useUi();
+  const { colors } = useTheme();
   const [open, setOpen] = useState(false);
   return (
     <>
       <IconButton icon="ellipsis-vertical" label={label} onPress={() => setOpen(true)} />
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-        <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: '#00000099' }}>
+        <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: colors.scrim }}>
           <ToastHost active={open} />
           <Pressable
             accessibilityRole="button"
@@ -34,7 +37,7 @@ export function ActionMenu({
           <SafeAreaView
             edges={['bottom']}
             style={{
-              backgroundColor: colors.raised,
+              backgroundColor: colors.surface,
               borderTopLeftRadius: 24,
               borderTopRightRadius: 24,
               padding: 16,
@@ -54,7 +57,7 @@ export function ActionMenu({
                   opacity: action.disabled ? 0.4 : pressed ? 0.6 : 1,
                 })}
               >
-                <Text style={[ui.text, action.destructive && { color: colors.error }]}>
+                <Text style={[ui.text, action.destructive && { color: colors.danger }]}>
                   {action.title}
                 </Text>
               </Pressable>

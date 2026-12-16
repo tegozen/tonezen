@@ -3,8 +3,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
 import { useAction } from '@/shared/lib';
 import { useDownloads, controlDownload } from '@/entities/download/index.runtime';
-import { Button, IconButton, ProgressLine, ScreenHeader, ui } from '@/shared/ui';
+import { Button, IconButton, ProgressLine, ScreenHeader, useUi } from '@/shared/ui';
 export default function DownloadsScreen() {
+  const ui = useUi();
   const { data: downloads } = useDownloads();
   const action = useAction();
   const active = downloads?.filter((row) => row.state !== 'done') ?? [];

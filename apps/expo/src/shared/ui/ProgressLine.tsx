@@ -1,6 +1,8 @@
+import { useTheme } from '../theme';
 import { View } from 'react-native';
-import { colors } from '../config/theme';
+
 export function ProgressLine({ percent = 0 }: { percent?: number }) {
+  const { colors } = useTheme();
   return (
     <View
       style={{ height: 3, borderRadius: 2, backgroundColor: colors.border, overflow: 'hidden' }}
@@ -9,7 +11,7 @@ export function ProgressLine({ percent = 0 }: { percent?: number }) {
         style={{
           height: 3,
           width: `${Math.min(100, Math.max(0, percent))}%`,
-          backgroundColor: colors.teal,
+          backgroundColor: colors.accent,
         }}
       />
     </View>

@@ -1,7 +1,8 @@
+import { useTheme, motion, typography } from '../theme';
 import { useEffect, useState } from 'react';
 import { Animated } from 'react-native';
-import { colors } from '../config/theme';
-import { fieldStyles as styles } from './fieldStyles';
+
+import { useFieldStyles } from './fieldStyles';
 
 export function FloatingLabel({
   label,
@@ -14,11 +15,13 @@ export function FloatingLabel({
   focused: boolean;
   invalid: boolean;
 }) {
+  const styles = useFieldStyles();
+  const { colors } = useTheme();
   const [progress] = useState(() => new Animated.Value(raised ? 1 : 0));
   useEffect(() => {
     const animation = Animated.timing(progress, {
       toValue: raised ? 1 : 0,
-      duration: 160,
+      duration: motion.fast,
       useNativeDriver: false,
     });
     animation.start();
@@ -32,10 +35,16 @@ export function FloatingLabel({
       style={[
         styles.label,
         {
-          color: invalid ? colors.error : focused ? colors.teal : colors.secondary,
+          color: invalid ? colors.danger : focused ? colors.accent : colors.muted,
           top: progress.interpolate({ inputRange: [0, 1], outputRange: [18, 8] }),
-          fontSize: progress.interpolate({ inputRange: [0, 1], outputRange: [16, 12] }),
-          lineHeight: progress.interpolate({ inputRange: [0, 1], outputRange: [24, 16] }),
+          fontSize: progress.interpolate({
+            inputRange: [0, 1],
+            outputRange: [typography.input.fontSize, typography.caption.fontSize],
+          }),
+          lineHeight: progress.interpolate({
+            inputRange: [0, 1],
+            outputRange: [typography.input.lineHeight, typography.caption.lineHeight],
+          }),
         },
       ]}
     >

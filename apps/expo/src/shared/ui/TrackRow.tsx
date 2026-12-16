@@ -1,10 +1,11 @@
+import { useTheme } from '../theme';
 import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { IconButton } from './IconButton';
 import { ActionMenu } from './ActionMenu';
 import { ProgressLine } from './ProgressLine';
-import { ui } from './styles';
-import { colors } from '../config/theme';
+import { useUi } from './styles';
+
 interface Props {
   track: {
     title: string | null;
@@ -32,6 +33,8 @@ export function TrackRow({
   progress,
   active,
 }: Props) {
+  const ui = useUi();
+  const { colors } = useTheme();
   const percentage =
     download?.state === 'active' && download.total > 0
       ? Math.floor((download.bytes / download.total) * 100)
@@ -46,7 +49,7 @@ export function TrackRow({
         >
           <Text
             numberOfLines={2}
-            style={[ui.text, { fontWeight: '600' }, active && { color: colors.teal }]}
+            style={[ui.text, { fontWeight: '600' }, active && { color: colors.accent }]}
           >
             {track.title ?? track.filename}
           </Text>
@@ -60,7 +63,7 @@ export function TrackRow({
             accessibilityLabel="Скачано"
             name="checkmark-circle"
             size={20}
-            color={colors.teal}
+            color={colors.accent}
           />
         ) : percentage !== null ? (
           <Text style={ui.muted}>{percentage}%</Text>

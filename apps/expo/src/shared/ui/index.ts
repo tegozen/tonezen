@@ -1,7 +1,7 @@
 export { Button } from './Button';
 export { Field } from './Field';
 export { Page } from './Page';
-export { ui } from './styles';
+export { useUi } from './styles';
 export { TrackRow } from './TrackRow';
 export { Notice } from './Notice';
 export { Card } from './Card';

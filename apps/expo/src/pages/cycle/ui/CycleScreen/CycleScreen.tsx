@@ -11,8 +11,9 @@ import {
 } from '@/entities/download/index.runtime';
 import { markBook, confirm } from '@/features/playback/index.runtime';
 import { listenedPercent } from '@/entities/library';
-import { Page, ActionMenu, ui } from '@/shared/ui';
+import { Page, ActionMenu, useUi } from '@/shared/ui';
 export default function CycleScreen() {
+  const ui = useUi();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: catalog } = useCatalog();
   const { data: heads } = useProgress();

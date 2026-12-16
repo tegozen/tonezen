@@ -16,8 +16,9 @@ import {
 } from '@/entities/download/index.runtime';
 import { activeOwner } from '@/shared/auth';
 import { playBook, markBook, playbackDecisions, confirm } from '@/features/playback/index.runtime';
-import { Button, TrackRow, ActionMenu, ui } from '@/shared/ui';
+import { Button, TrackRow, ActionMenu, useUi } from '@/shared/ui';
 export default function BookScreen() {
+  const ui = useUi();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: catalog } = useCatalog();
   const { data: downloads } = useDownloads();

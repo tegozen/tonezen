@@ -10,8 +10,9 @@ import {
 } from '@/entities/book-watch/index.runtime';
 import { useSession } from '@/shared/auth';
 
-import { Page, Button, ChoiceChip, ActionMenu, ui } from '@/shared/ui';
+import { Page, Button, ChoiceChip, ActionMenu, useUi } from '@/shared/ui';
 export default function BookWatchScreen() {
+  const ui = useUi();
   const { session } = useSession();
   const { data: snapshot } = useWatches();
   const action = useAction();

@@ -1,7 +1,7 @@
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { PropsWithChildren, ReactNode } from 'react';
 import { ScrollView, Text, RefreshControl, KeyboardAvoidingView, Platform } from 'react-native';
-import { ui } from './styles';
+import { useUi } from './styles';
 interface Props extends PropsWithChildren {
   title?: string;
   header?: ReactNode;
@@ -10,6 +10,7 @@ interface Props extends PropsWithChildren {
   refreshing?: boolean;
 }
 export function Page({ title, header, children, safeArea, onRefresh, refreshing }: Props) {
+  const ui = useUi();
   return (
     <SafeAreaView edges={safeArea ? ['top', 'bottom'] : []} style={ui.screen}>
       {header}

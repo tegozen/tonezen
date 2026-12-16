@@ -1,7 +1,8 @@
+import { useTheme } from '../theme';
 import { Text, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors } from '../config/theme';
+
 export function MediaCover({
   title,
   music,
@@ -11,9 +12,10 @@ export function MediaCover({
   music?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
+  const { colors, artwork } = useTheme();
   return (
     <LinearGradient
-      colors={music ? ['#164e63', '#0d303c', '#020617'] : ['#23414e', '#142832', '#08121e']}
+      colors={music ? artwork.music : artwork.book}
       style={[
         {
           aspectRatio: music ? 1 : 0.78,
@@ -42,7 +44,7 @@ export function MediaCover({
                 width: 5,
                 height: `${height}%`,
                 borderRadius: 4,
-                backgroundColor: colors.teal,
+                backgroundColor: colors.accent,
                 opacity: 0.35 + (index % 3) * 0.2,
               }}
             />
@@ -50,11 +52,13 @@ export function MediaCover({
         </View>
       ) : (
         <>
-          <View style={{ width: 24, height: 2, backgroundColor: colors.teal, marginBottom: 12 }} />
+          <View
+            style={{ width: 24, height: 2, backgroundColor: colors.accent, marginBottom: 12 }}
+          />
           <Text
             numberOfLines={5}
             style={{
-              color: colors.primary,
+              color: colors.text,
               fontSize: 18,
               lineHeight: 24,
               fontWeight: '700',

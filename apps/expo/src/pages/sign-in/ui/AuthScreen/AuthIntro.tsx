@@ -1,7 +1,10 @@
+import { useTheme } from '@/shared/theme';
 import { Text, View } from 'react-native';
-import { MediaCover, ui } from '@/shared/ui';
-import { colors } from '@/shared/config';
+import { MediaCover, useUi } from '@/shared/ui';
+
 export function AuthIntro() {
+  const ui = useUi();
+  const { colors } = useTheme();
   return (
     <View style={{ paddingTop: 20, gap: 18 }}>
       <Text style={[ui.title, { fontSize: 32, lineHeight: 40 }]}>Tonezen</Text>
@@ -10,8 +13,8 @@ export function AuthIntro() {
         Скачивайте книги и музыку. Прогресс аудиокниг синхронизируется, когда вы онлайн.
       </Text>
       <View style={ui.row}>
-        <Text style={[ui.muted, { color: colors.teal }]}>↓ Офлайн-воспроизведение</Text>
-        <Text style={[ui.muted, { color: colors.amber }]}>↻ Синхронизация прогресса</Text>
+        <Text style={[ui.muted, { color: colors.accent }]}>↓ Офлайн-воспроизведение</Text>
+        <Text style={[ui.muted, { color: colors.warning }]}>↻ Синхронизация прогресса</Text>
       </View>
       <View
         style={{

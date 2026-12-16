@@ -12,8 +12,9 @@ import { useProgress } from '@/entities/library/index.runtime';
 import { useWatches } from '@/entities/book-watch/index.runtime';
 import { cachedProfile } from '@/entities/profile';
 import { confirm } from '@/features/playback/index.runtime';
-import { Page, Button, Card, IconButton, ScreenHeader, SettingsRow, ui } from '@/shared/ui';
+import { Page, Button, Card, IconButton, ScreenHeader, SettingsRow, useUi } from '@/shared/ui';
 export default function ProfileScreen() {
+  const ui = useUi();
   const network = useNetInfo();
   const { session } = useSession();
   const action = useAction();
@@ -100,6 +101,13 @@ export default function ProfileScreen() {
       </View>
       <Text style={ui.muted}>НАСТРОЙКИ</Text>
       <Card>
+        <SettingsRow
+          title="Оформление"
+          subtitle="Темы и режим интерфейса"
+          icon="color-palette-outline"
+          onPress={() => router.push('/appearance')}
+        />
+        <View style={ui.separator} />
         <SettingsRow
           title="Хранилище"
           subtitle="Офлайн-файлы на устройстве"

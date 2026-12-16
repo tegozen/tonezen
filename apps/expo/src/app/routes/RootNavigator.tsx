@@ -1,3 +1,4 @@
+import { useTheme } from '@/shared/theme';
 import { View, Text } from 'react-native';
 import { Stack, useSegments } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -5,9 +6,11 @@ import { useSession } from '@/shared/auth';
 
 import { NavigationGate } from './NavigationGate';
 import { MiniPlayer } from '@/features/playback';
-import { colors } from '@/shared/config';
-import { ui } from '@/shared/ui';
+
+import { useUi } from '@/shared/ui';
 export function RootNavigator() {
+  const ui = useUi();
+  const { colors } = useTheme();
   const { ready } = useSession();
   const segments = useSegments();
   if (!ready)
@@ -21,11 +24,11 @@ export function RootNavigator() {
       <NavigationGate />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: colors.surface },
-          headerTintColor: colors.primary,
+          headerStyle: { backgroundColor: colors.canvas },
+          headerTintColor: colors.text,
           headerShadowVisible: false,
           headerBackButtonDisplayMode: 'minimal',
-          contentStyle: { backgroundColor: colors.surface },
+          contentStyle: { backgroundColor: colors.canvas },
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -33,6 +36,7 @@ export function RootNavigator() {
         <Stack.Screen name="auth" options={{ headerShown: false }} />
         <Stack.Screen name="cycle/[id]" options={{ title: 'Книги цикла' }} />
         <Stack.Screen name="book/[id]" options={{ title: 'Главы' }} />
+        <Stack.Screen name="appearance" options={{ title: 'Оформление' }} />
         <Stack.Screen name="account" options={{ title: 'Аккаунт' }} />
         <Stack.Screen name="storage" options={{ title: 'Хранилище' }} />
         <Stack.Screen name="book-watch" options={{ title: 'Новые книги' }} />

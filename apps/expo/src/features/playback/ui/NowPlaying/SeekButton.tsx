@@ -1,6 +1,8 @@
+import { useTheme } from '@/shared/theme';
 import { Pressable, Text } from 'react-native';
-import { colors } from '@/shared/config';
+
 export function SeekButton({ seconds, onPress }: { seconds: number; onPress: () => void }) {
+  const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -17,7 +19,7 @@ export function SeekButton({ seconds, onPress }: { seconds: number; onPress: () 
         opacity: pressed ? 0.6 : 1,
       })}
     >
-      <Text style={{ color: colors.primary, fontSize: 13 }}>{seconds > 0 ? '+' : '−'}15</Text>
+      <Text style={{ color: colors.text, fontSize: 13 }}>{seconds > 0 ? '+' : '−'}15</Text>
     </Pressable>
   );
 }

@@ -1,3 +1,4 @@
+import { useTheme } from '@/shared/theme';
 import { ToastHost } from '@/shared/toast';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
@@ -8,15 +9,18 @@ import { useActiveMediaItem, useIsPlaying, useProgress } from '@rntp/player';
 import { pause, resume, seekBy, seekTo, advance, setSpeed } from '../../model/commands';
 import { readPlan } from '../../model/plan';
 import { useAction, formatTime } from '@/shared/lib';
-import { IconButton, MediaCover, ui } from '@/shared/ui';
-import { colors } from '@/shared/config';
-import { styles } from './styles';
+import { IconButton, MediaCover, useUi } from '@/shared/ui';
+
+import { useStyles } from './styles';
 import { SeekButton } from './SeekButton';
 interface Props {
   visible: boolean;
   onClose: () => void;
 }
 export function NowPlaying({ visible, onClose }: Props) {
+  const styles = useStyles();
+  const ui = useUi();
+  const { colors } = useTheme();
   const item = useActiveMediaItem();
   const playing = useIsPlaying();
   const progress = useProgress();
@@ -61,7 +65,7 @@ export function NowPlaying({ visible, onClose }: Props) {
               </Text>
               <Text
                 numberOfLines={2}
-                style={[ui.text, { color: colors.teal, textAlign: 'center' }]}
+                style={[ui.text, { color: colors.accent, textAlign: 'center' }]}
               >
                 {item?.artist}
               </Text>
@@ -72,9 +76,9 @@ export function NowPlaying({ visible, onClose }: Props) {
                 minimumValue={0}
                 maximumValue={Math.max(1, progress.duration)}
                 value={progress.position}
-                minimumTrackTintColor={colors.teal}
+                minimumTrackTintColor={colors.accent}
                 maximumTrackTintColor={colors.border}
-                thumbTintColor={colors.teal}
+                thumbTintColor={colors.accent}
                 onSlidingComplete={(position) => action.mutate(() => seekTo(position))}
               />
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -132,10 +136,10 @@ export function NowPlaying({ visible, onClose }: Props) {
                     style={{
                       padding: 12,
                       borderRadius: 20,
-                      backgroundColor: speed === value ? colors.teal : colors.surface,
+                      backgroundColor: speed === value ? colors.accent : colors.canvas,
                     }}
                   >
-                    <Text style={[ui.text, speed === value && { color: colors.background }]}>
+                    <Text style={[ui.text, speed === value && { color: colors.onAccent }]}>
                       {value}×
                     </Text>
                   </Pressable>

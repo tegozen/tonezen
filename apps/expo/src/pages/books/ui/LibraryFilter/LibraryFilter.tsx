@@ -1,8 +1,8 @@
 import { ToastHost } from '@/shared/toast';
 import { useState } from 'react';
 import { Modal, Text, View } from 'react-native';
-import { Button, ChoiceChip, ui } from '@/shared/ui';
-import { styles } from './styles';
+import { Button, ChoiceChip, useUi } from '@/shared/ui';
+import { useStyles } from './styles';
 interface Props {
   visible: boolean;
   downloaded: boolean;
@@ -11,6 +11,8 @@ interface Props {
   onClose: () => void;
 }
 export function LibraryFilter({ visible, downloaded, recent, onApply, onClose }: Props) {
+  const styles = useStyles();
+  const ui = useUi();
   const [localOnly, setLocalOnly] = useState(downloaded);
   const [byRecent, setByRecent] = useState(recent);
   return (

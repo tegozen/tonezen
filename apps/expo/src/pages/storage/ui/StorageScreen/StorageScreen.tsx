@@ -2,8 +2,9 @@ import { Text } from 'react-native';
 import { useAction } from '@/shared/lib';
 import { useDownloads, controlDownload } from '@/entities/download/index.runtime';
 import { stop, confirm } from '@/features/playback/index.runtime';
-import { Page, Button, Card, ui } from '@/shared/ui';
+import { Page, Button, Card, useUi } from '@/shared/ui';
 export default function StorageScreen() {
+  const ui = useUi();
   const { data: downloads } = useDownloads();
   const action = useAction();
   const bytes = (downloads ?? [])

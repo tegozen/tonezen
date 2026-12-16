@@ -1,13 +1,17 @@
+import { useThemedStyles } from '@/shared/theme';
+import type { ThemeDefinition } from '@/shared/theme';
 import { StyleSheet } from 'react-native';
-import { colors } from '@/shared/config';
-export const styles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#00000099' },
-  sheet: {
-    padding: 24,
-    paddingBottom: 40,
-    gap: 12,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    backgroundColor: colors.raised,
-  },
-});
+const createStyles = ({ colors }: ThemeDefinition) =>
+  StyleSheet.create({
+    backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.scrim },
+    sheet: {
+      padding: 24,
+      paddingBottom: 40,
+      gap: 12,
+      borderTopLeftRadius: 24,
+      borderTopRightRadius: 24,
+      backgroundColor: colors.surface,
+    },
+  });
+
+export const useStyles = () => useThemedStyles(createStyles);

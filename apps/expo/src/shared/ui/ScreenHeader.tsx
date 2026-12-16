@@ -1,13 +1,16 @@
+import { useTheme } from '../theme';
 import type { PropsWithChildren, ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { useNetInfo } from '@react-native-community/netinfo';
-import { colors } from '../config/theme';
-import { ui } from './styles';
+
+import { useUi } from './styles';
 export function ScreenHeader({
   title,
   children,
   trailing,
 }: PropsWithChildren<{ title: string; trailing?: ReactNode }>) {
+  const ui = useUi();
+  const { colors } = useTheme();
   const network = useNetInfo();
   return (
     <View

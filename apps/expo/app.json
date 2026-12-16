@@ -25,12 +25,16 @@
         {
           "image": "./assets/icon.png",
           "imageWidth": 120,
-          "backgroundColor": "#020617"
+          "backgroundColor": "#f4f7f9",
+          "dark": {
+            "backgroundColor": "#0f172a",
+            "image": "./assets/icon.png"
+          }
         }
       ]
     ],
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "scheme": "tonezen-expo",
     "experiments": {
       "typedRoutes": true

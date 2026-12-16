@@ -1,13 +1,8 @@
+import { spacing, radius, typography, sizing, layers } from '../theme';
 import { StyleSheet } from 'react-native';
 import type { ComponentProps } from 'react';
 import type { Ionicons } from '@expo/vector-icons';
 import type { ToastTone } from './manager';
-export const tones = {
-  success: { background: '#e7f5e9', border: '#cee5d2', color: '#4c7b53' },
-  info: { background: '#e8f1ff', border: '#cedff5', color: '#2465b0' },
-  warning: { background: '#fff4d6', border: '#eadbad', color: '#8a5b00' },
-  error: { background: '#fde5e7', border: '#edcbd0', color: '#c62828' },
-};
 export const icons: Record<ToastTone, ComponentProps<typeof Ionicons>['name']> = {
   success: 'checkmark-circle-outline',
   info: 'information-circle-outline',
@@ -17,10 +12,10 @@ export const icons: Record<ToastTone, ComponentProps<typeof Ionicons>['name']> =
 export const styles = StyleSheet.create({
   host: {
     position: 'absolute',
-    left: 24,
-    right: 24,
+    left: spacing.lg,
+    right: spacing.lg,
     alignItems: 'center',
-    zIndex: 9999,
+    zIndex: layers.toast,
     elevation: 99,
   },
   card: {
@@ -28,14 +23,14 @@ export const styles = StyleSheet.create({
     bottom: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
+    gap: spacing.md,
     width: '100%',
-    maxWidth: 440,
+    maxWidth: sizing.toastMax,
     minHeight: 64,
-    borderRadius: 20,
+    borderRadius: radius.card,
     borderWidth: 1,
-    paddingHorizontal: 20,
+    paddingHorizontal: spacing.lg,
     paddingVertical: 14,
   },
-  text: { flex: 1, fontSize: 14, lineHeight: 20 },
+  text: { flex: 1, ...typography.body },
 });

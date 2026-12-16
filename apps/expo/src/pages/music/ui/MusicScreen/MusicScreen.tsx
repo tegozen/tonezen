@@ -19,9 +19,10 @@ import {
   MediaCover,
   IconButton,
   ProgressLine,
-  ui,
+  useUi,
 } from '@/shared/ui';
 export default function MusicScreen() {
+  const ui = useUi();
   const current = useActiveMediaItem();
   const playing = useIsPlaying();
   const { data: catalog, isPending } = useCatalog();
