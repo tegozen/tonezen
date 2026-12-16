@@ -49,8 +49,8 @@ export function MiniPlayer() {
           reset();
           return;
         }
-        // The entire mini-player is its own island, separate from the tab bar.
-        // Stop checkpoints progress, clears the queue and removes this island.
+        // Only the upper band slides inside the shared clipped island.
+        // Stop checkpoints progress and removes that band; tabs stay in place.
         void mutateAsync(stop)
           .then(() => setDismissed(true))
           .catch(reset)

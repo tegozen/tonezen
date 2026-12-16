@@ -1,5 +1,9 @@
 # 007 — Expo client
 
+## Corrected bottom chrome: one island with two swipe-independent rows — 2026-12-16
+
+The approved structure is **ONE** outer rounded, bordered floating island containing TWO internal bands, not two independent cards. The upper band contains mini-player content and its progress indicator and is the only gesture target. The lower band contains tab navigation and never translates. A horizontal swipe while paused animates the upper band sideways within the clipped outer shell; the existing checkpoint-preserving stop then removes that band from layout, leaving the same outer shell around the tab bar. Restored a single parent border/radius with no gap or separate mini-player border. No manual height-collapse animation. TypeScript, ESLint, FSD, Prettier and whitespace checks passed; visual simulator validation remains pending. Earlier entries below describe superseded implementations.
+
 ## Separate bottom mini-player and tab-bar islands — 2026-12-16
 
 Corrected a misunderstanding of the requested floating chrome: the bottom navigation consists of **two independent floating islands**, not one shared panel with collapsible internal sections. The mini-player owns its own theme background, stroke and 24px corner radius; the tab bar has a separate shell with the same treatment and an 8px gap. Swipe on a paused mini-player animates that entire independent island horizontally out, then calls the existing checkpoint-preserving stop command, removing only the mini-player island. Removed the height-collapse animation and associated state. Tab navigation remains completely stationary and unchanged, and the mini-player appears only when there is an active session. TypeScript, ESLint, FSD, Prettier and whitespace checks passed; visual simulator check not performed.

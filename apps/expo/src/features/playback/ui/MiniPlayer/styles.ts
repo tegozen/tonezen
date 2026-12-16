@@ -1,16 +1,9 @@
-import { radius, spacing, useThemedStyles } from '@/shared/theme';
+import { useThemedStyles } from '@/shared/theme';
 import type { ThemeDefinition } from '@/shared/theme';
 import { StyleSheet } from 'react-native';
 const createStyles = ({ colors }: ThemeDefinition) =>
   StyleSheet.create({
-    container: {
-      backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: radius.sheet,
-      overflow: 'hidden',
-      marginBottom: spacing.sm,
-    },
+    container: { backgroundColor: colors.surface },
     progress: { height: 3, backgroundColor: colors.accent },
     row: {
       minHeight: 68,

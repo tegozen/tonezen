@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Correct one-island/two-band structure for bottom chrome
+
+Restored one shared rounded/bordered island with upper swipeable mini-player/progress band and lower fixed tab band. Removed independent mini-player card and its external gap; stop removes only upper band. Checks passed; simulator gesture validation pending. Supersedes earlier two-island interpretation.
+
 ## 2026-12-16 — Split bottom chrome into two independent islands
 
 Separated mini-player and tab-bar chrome into individually bordered, rounded floating islands with an 8px gap. Swiping the paused mini-player removes that entire island; removed height-collapse code. The tab island remains stationary. Static checks passed; visual verification pending.
