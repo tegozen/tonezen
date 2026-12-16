@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Collapse mini-player slot after swipe stop
+
+Fixed the swipe animation leaving an empty block above tabs. After the horizontal exit, the mini-player height collapses to zero and the stopped section unmounts while the tab island remains. New playback restores the section; failed stop restores it in place. Static checks passed; gesture appearance not yet device-verified.
+
 ## 2026-12-16 — Swipe paused mini player to stop
 
 Enabled left/right swipe-to-stop only when the mini player is paused (RNTP Ready + not playing). Animate dismiss, then call the existing checkpointing stop/queue cleanup; short or vertical swipes do not dismiss. Static checks passed; device gesture test remains pending.

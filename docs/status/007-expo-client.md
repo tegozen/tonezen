@@ -1,5 +1,9 @@
 # 007 — Expo client
 
+## Collapse the mini-player section after swipe dismissal — 2026-12-16
+
+Follow-up to paused swipe-to-stop: translating the mini player horizontally alone left a blank region inside the floating bottom chrome while the native queue cleared. The mini-player now measures its rendered height, animates that section to zero after the horizontal swipe, and immediately hides it after the checkpointing stop succeeds. The parent floating island and its tabs stay mounted, shrinking to the tab bar rather than retaining an empty mini-player slot. On failure it restores the section, and new playback opens the section again even for the same media ID. No playback progress behavior changed. TypeScript, ESLint, FSD, Prettier, and git diff --check passed; visual simulator gesture validation remains pending.
+
 ## Swipe to stop a paused mini player — 2026-12-16
 
 The shared Expo mini-player now supports a horizontal swipe in either direction when the current player is in Ready state but not playing (paused). A deliberate gesture dismisses the mini-player with a short horizontal animation, then invokes the existing playback `stop` command, which checkpoints the current media position before clearing the native queue and stored playback plan. Playing, buffering and error states cannot be swipe-dismissed. Non-qualifying gestures snap back; regular title/cover tap expands Now Playing, and play/pause button behavior is unchanged. The tab bar remains in place. TypeScript, ESLint, FSD, Prettier and whitespace checks passed; gesture behavior on a simulator/device remains unverified.
