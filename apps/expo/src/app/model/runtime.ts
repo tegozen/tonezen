@@ -1,5 +1,7 @@
 import { registerRefresh, dataEvents, queryClient } from '@/shared/lib';
 import { writeCache, supabase } from '@/shared/api';
+import { serverConfig } from '@/shared/config/serverConfig';
+import { readOfflineSession, rememberSession } from '@/shared/auth';
 import { setNotificationChannelAsync, AndroidImportance } from '@/shared/notifications';
 import { refreshProfile, subscribeProfile } from '@/entities/profile';
 import NetInfo from '@react-native-community/netinfo';
@@ -12,6 +14,22 @@ import { checkBooks } from '@/entities/book-watch/index.runtime';
 import { restoreDownloads, pump } from '@/entities/download/index.runtime';
 import { stop, persistPosition } from '@/features/playback/index.runtime';
 let syncing: Promise<void> | undefined;
+
+async function serverReachable(): Promise<boolean> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 2500);
+  try {
+    const response = await fetch(serverConfig().url + '/api/v1/health', {
+      signal: controller.signal,
+    });
+    return response.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export function refreshAll(): Promise<void> {
   syncing ??= (async () => {
     const network = await NetInfo.fetch();
@@ -43,6 +61,7 @@ export async function startRuntime(
     });
   }
   const unregisterRefresh = registerRefresh(refreshAll);
+  const offline = await readOfflineSession();
   const client = supabase();
   let disposed = false;
   let session: Session | null = null;
@@ -113,19 +132,72 @@ export async function startRuntime(
       })
       .catch(report);
   }
-  const initial = await client.auth.getSession();
-  bind(initial.data.session);
+  // The local identity is restored before any network/auth refresh. A server
+  // outage or expired access token must never switch cached users to /auth.
+  if (offline) {
+    bind(offline);
+  } else {
+    try {
+      const initial = await client.auth.getSession();
+      if (initial.data.session) {
+        await rememberSession(initial.data.session);
+        bind(initial.data.session);
+      } else {
+        bind(null);
+      }
+    } catch (error) {
+      backgroundFailure(error);
+      bind(null);
+    }
+  }
   await binding;
   if (!initialized) throw new Error('Не удалось открыть локальные данные приложения');
-  const auth = client.auth.onAuthStateChange((_event, next) => {
-    bind(next);
+  const auth = client.auth.onAuthStateChange((event, next) => {
+    if (event === 'INITIAL_SESSION') return; // Resolved explicitly above.
+    if (next) {
+      void rememberSession(next).catch(report);
+      bind(next);
+    } else if (event === 'SIGNED_OUT') {
+      // A failed refresh also emits SIGNED_OUT. Only explicit logout clears
+      // our offline identity; never equate a failed request with logout.
+      void readOfflineSession()
+        .then((retained) => bind(retained))
+        .catch(report);
+    }
   });
+  let reconnecting: Promise<void> | undefined;
+  function reconnect(): Promise<void> {
+    reconnecting ??= (async () => {
+      const retained = session;
+      if (!retained || !(await serverReachable())) return;
+      // Do not resurrect a session after explicit logout while reconnecting.
+      const saved = await readOfflineSession();
+      if (!saved || saved.user.id !== retained.user.id) return;
+      // When GoTrue discarded an expired token during an outage, use the
+      // locally retained refresh token when the server becomes reachable.
+      const current = await client.auth.getSession();
+      if (!current.data.session) {
+        const result = await client.auth.setSession({
+          access_token: saved.access_token,
+          refresh_token: saved.refresh_token,
+        });
+        if (result.data.session) {
+          await rememberSession(result.data.session);
+          bind(result.data.session);
+        }
+      }
+      await refreshAll();
+    })().finally(() => {
+      reconnecting = undefined;
+    });
+    return reconnecting;
+  }
   const network = NetInfo.addEventListener((state) => {
     if (state.isConnected && state.isInternetReachable !== false)
-      void refreshAll().catch(backgroundFailure);
+      void reconnect().catch(backgroundFailure);
   });
   const app = AppState.addEventListener('change', (state) => {
-    if (state === 'active') void refreshAll().catch(backgroundFailure);
+    if (state === 'active') void reconnect().catch(backgroundFailure);
     else void persistPosition().catch(backgroundFailure);
   });
   const events = dataEvents.subscribe((kind) => {

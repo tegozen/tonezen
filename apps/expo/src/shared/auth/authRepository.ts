@@ -2,8 +2,9 @@ import { z } from 'zod';
 import { supabase } from '../api/supabase';
 import { request, HttpError } from '../api/http';
 import { FormError } from '../lib/fieldErrors';
+import { rememberSession, clearOfflineSession } from './offlineSession';
 export async function login(email: string, password: string): Promise<void> {
-  const { error } = await supabase().auth.signInWithPassword({
+  const { error, data } = await supabase().auth.signInWithPassword({
     email: email.trim().toLowerCase(),
     password,
   });
@@ -14,6 +15,7 @@ export async function login(email: string, password: string): Promise<void> {
   )
     throw new FormError({ password: 'Неверная почта или пароль' });
   if (error) throw error;
+  if (data.session) await rememberSession(data.session);
 }
 export async function signup(
   email: string,
@@ -31,6 +33,8 @@ export async function signup(
   await login(email, password);
 }
 export async function logout(): Promise<void> {
+  // Clear offline access explicitly on user-initiated logout, never on network failure.
+  await clearOfflineSession();
   const { error } = await supabase().auth.signOut({ scope: 'local' });
   if (error) throw error;
 }

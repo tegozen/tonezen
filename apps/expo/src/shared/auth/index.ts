@@ -10,3 +10,4 @@ export {
   changePassword,
   verifyInvite,
 } from './authRepository';
+export { readOfflineSession, rememberSession, clearOfflineSession } from './offlineSession';

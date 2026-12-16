@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Login safe area and offline-preserving session recovery
+
+Restructured auth screen to scroll within safe area and avoid the keyboard; moved Forgot Password to an accessible text action beneath the form. Cold startup restores a confirmed SQLite session and migrates older Supabase sessions before any network refresh, so missing connectivity/expired JWT cannot redirect established users to login. Explicit logout clears local entitlement with a persistent marker, and reconnect attempts remote token renewal. No native/device or automated verification performed.
+
 ## 2026-12-16 — Simplify player cloud entrance/exit to fade
 
 Removed pop scale animation from Now Playing and shared sheet helper. The player cloud now fades at constant size on opening and dismissal, including Android Back; vertical touch drag still works, other sheet slide animations unchanged. Static checks and iOS Metro export passed; device visual validation pending.
