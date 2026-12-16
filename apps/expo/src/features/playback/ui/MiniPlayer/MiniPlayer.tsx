@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Animated, PanResponder, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import {
   PlaybackState,
@@ -14,7 +14,7 @@ import { NowPlaying } from '../NowPlaying/NowPlaying';
 import { IconButton, MediaCover, ProgressLine } from '@/shared/ui';
 import { useStyles } from './styles';
 
-export function MiniPlayer() {
+export function MiniPlayer({ swipeX }: { swipeX: Animated.Value }) {
   const styles = useStyles();
   const item = useActiveMediaItem();
   const playing = useIsPlaying();
@@ -24,13 +24,17 @@ export function MiniPlayer() {
   const { mutate, mutateAsync, isPending } = useAction();
   const [expanded, setExpanded] = useState(false);
   const { width } = useWindowDimensions();
-  const [translateX] = useState(() => new Animated.Value(0));
   const [dismissing, setDismissing] = useState(false);
   const [dismissed, setDismissed] = useState(false);
 
+  useEffect(() => {
+    // A new media item must not inherit the previous item's swipe offset.
+    swipeX.setValue(0);
+  }, [item?.mediaId, swipeX]);
+
   const reset = useCallback(() => {
-    Animated.spring(translateX, { toValue: 0, useNativeDriver: true }).start();
-  }, [translateX]);
+    Animated.spring(swipeX, { toValue: 0, useNativeDriver: false }).start();
+  }, [swipeX]);
 
   const dismiss = useCallback(
     (direction: number) => {
@@ -39,10 +43,10 @@ export function MiniPlayer() {
         return;
       }
       setDismissing(true);
-      Animated.timing(translateX, {
+      Animated.timing(swipeX, {
         toValue: direction * width,
         duration: motion.exit,
-        useNativeDriver: true,
+        useNativeDriver: false,
       }).start(({ finished }) => {
         if (!finished) {
           setDismissing(false);
@@ -57,7 +61,7 @@ export function MiniPlayer() {
           .finally(() => setDismissing(false));
       });
     },
-    [dismissing, paused, item, isPending, mutateAsync, width, translateX, reset],
+    [dismissing, paused, item, isPending, mutateAsync, width, swipeX, reset],
   );
 
   const swipe = useMemo(
@@ -71,7 +75,7 @@ export function MiniPlayer() {
           Math.abs(gesture.dx) > 14 &&
           Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.3,
         onPanResponderMove: (_, gesture) => {
-          if (!dismissing) translateX.setValue(gesture.dx);
+          if (!dismissing) swipeX.setValue(gesture.dx);
         },
         onPanResponderRelease: (_, gesture) => {
           if (
@@ -85,14 +89,14 @@ export function MiniPlayer() {
         },
         onPanResponderTerminate: reset,
       }),
-    [item, paused, isPending, dismissing, translateX, dismiss, reset],
+    [item, paused, isPending, dismissing, swipeX, dismiss, reset],
   );
 
   if (!item || (dismissed && !playing)) return null;
   return (
     <Animated.View
       {...swipe.panHandlers}
-      style={[styles.container, { transform: [{ translateX: playing ? 0 : translateX }] }]}
+      style={[styles.container, { transform: [{ translateX: playing ? 0 : swipeX }] }]}
     >
       <View style={styles.row}>
         <Pressable

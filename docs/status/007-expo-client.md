@@ -1,5 +1,9 @@
 # 007 — Expo client
 
+## Proportional reveal of tab bar top corners during player swipe — 2026-12-16
+
+The bottom tab band now interpolates its upper corner radii from the same horizontal Animated.Value that translates the mini-player row. Swiping the paused mini-player right progressively rounds the tab bar's top-left corner; swiping left rounds its top-right corner, reaching the normal 24px radius after roughly 120px of exposure. Releasing without dismissing springs both back to zero with the player. After a successful stop, absence of the active item gives the stationary tab-only island both full top radii. New media items reset the shared displacement to zero. The same JS-driven animation value is used for translation and corner radius (avoiding unsupported native-driver radius interpolation). No new container/background layer was introduced. Static tests passed; visual simulator validation pending.
+
 ## Bottom island background moves with the swipe band — 2026-12-16
 
 The shared wrapper no longer paints an opaque surface, border or clipping layer behind the player. The upper mini-player owns its background, progress and top/side border and slides **as an entire band**; the lower tab band owns its background and bottom/side border. The two bands touch with matching side borders and no gap, visually forming one two-row island at rest. The tabs gain rounded upper corners when no active media item remains. During an upper-band swipe the uncovered area is the screen canvas, not an immobile dark rectangle; the lower band stays fixed. TypeScript, lint, FSD, Prettier, and whitespace checks passed; no visual device test was performed. Supersedes the previous static-background implementation.

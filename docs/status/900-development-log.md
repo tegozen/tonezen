@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Reveal tab bar corners proportionally during swipe
+
+Linked tab top-left/right corner radii to the mini-player horizontal swipe using one shared Animated.Value, directional interpolation, and reset on new media. The lower tab band remains stationary and corners reset on cancelled gestures. Static checks completed, device confirmation pending.
+
 ## 2026-12-16 — Move the upper band background with swipe
 
 Removed the static background/border/clipping wrapper behind the swipeable mini-player. Upper band now owns its full surface and top outline; lower tab band stays stationary with adjoining edges and no gap. The tab band rounds its top corners when playback closes. Passed static checks; device interaction unverified.

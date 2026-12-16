@@ -1,7 +1,7 @@
 import { radius, spacing, useTheme } from '@/shared/theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { ComponentProps } from 'react';
-import { View } from 'react-native';
+import { useState, type ComponentProps } from 'react';
+import { Animated, View } from 'react-native';
 import { Tabs, BottomTabBar } from 'expo-router/js-tabs';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { MiniPlayer } from '@/features/playback';
@@ -17,6 +17,19 @@ export default function TabsLayout() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const activeMedia = useActiveMediaItem();
+  // Shared offset lets the lower band reveal its corners as the upper band slides away.
+  const [playerSwipeX] = useState(() => new Animated.Value(0));
+  const cornerReveal = radius.sheet * 5;
+  const leftCorner = playerSwipeX.interpolate({
+    inputRange: [0, cornerReveal],
+    outputRange: [0, radius.sheet],
+    extrapolate: 'clamp',
+  });
+  const rightCorner = playerSwipeX.interpolate({
+    inputRange: [-cornerReveal, 0],
+    outputRange: [radius.sheet, 0],
+    extrapolate: 'clamp',
+  });
   return (
     <Tabs
       tabBar={(props) => (
@@ -29,21 +42,21 @@ export default function TabsLayout() {
           }}
         >
           <View>
-            <MiniPlayer />
-            <View
+            <MiniPlayer swipeX={playerSwipeX} />
+            <Animated.View
               style={{
                 borderWidth: 1,
                 borderTopWidth: activeMedia ? 0 : 1,
                 borderColor: colors.border,
                 borderBottomLeftRadius: radius.sheet,
                 borderBottomRightRadius: radius.sheet,
-                borderTopLeftRadius: activeMedia ? 0 : radius.sheet,
-                borderTopRightRadius: activeMedia ? 0 : radius.sheet,
+                borderTopLeftRadius: activeMedia ? leftCorner : radius.sheet,
+                borderTopRightRadius: activeMedia ? rightCorner : radius.sheet,
                 overflow: 'hidden',
               }}
             >
               <BottomTabBar {...props} insets={{ ...props.insets, bottom: 0 }} />
-            </View>
+            </Animated.View>
           </View>
         </View>
       )}
