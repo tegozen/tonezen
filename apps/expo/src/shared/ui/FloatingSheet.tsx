@@ -6,10 +6,11 @@ import { motion, radius, spacing, useTheme } from '../theme';
 interface Props {
   children: ReactNode;
   footer?: ReactNode;
+  variant?: 'sheet' | 'actions';
   onClose: () => void;
 }
 
-export function FloatingSheet({ children, footer, onClose }: Props) {
+export function FloatingSheet({ children, footer, variant = 'sheet', onClose }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [offset] = useState(() => new Animated.Value(48));
@@ -57,31 +58,33 @@ export function FloatingSheet({ children, footer, onClose }: Props) {
           left: spacing.md,
           right: spacing.md,
           bottom: insets.bottom + spacing.sm,
-          backgroundColor: colors.surface,
+          backgroundColor: variant === 'actions' ? 'transparent' : colors.surface,
           borderRadius: radius.sheet,
-          overflow: 'hidden',
+          overflow: variant === 'actions' ? 'visible' : 'hidden',
           transform: [{ translateY: offset }],
           shadowColor: colors.text,
-          shadowOpacity: 0.12,
+          shadowOpacity: variant === 'actions' ? 0 : 0.12,
           shadowRadius: 16,
           shadowOffset: { width: 0, height: 6 },
-          elevation: 12,
+          elevation: variant === 'actions' ? 0 : 12,
         }}
       >
-        <View
-          {...pan.panHandlers}
-          accessibilityLabel="Потяните вниз, чтобы закрыть панель"
-          style={{ alignItems: 'center', paddingTop: spacing.sm, paddingBottom: spacing.xs }}
-        >
+        {variant === 'sheet' ? (
           <View
-            style={{
-              width: 36,
-              height: 4,
-              borderRadius: 2,
-              backgroundColor: colors.border,
-            }}
-          />
-        </View>
+            {...pan.panHandlers}
+            accessibilityLabel="Потяните вниз, чтобы закрыть панель"
+            style={{ alignItems: 'center', paddingTop: spacing.sm, paddingBottom: spacing.xs }}
+          >
+            <View
+              style={{
+                width: 36,
+                height: 4,
+                borderRadius: 2,
+                backgroundColor: colors.border,
+              }}
+            />
+          </View>
+        ) : null}
         {children}
         {footer ? (
           <View
