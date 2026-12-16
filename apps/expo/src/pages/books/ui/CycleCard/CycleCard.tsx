@@ -6,6 +6,7 @@ import { IconButton, MediaCover, useUi } from '@/shared/ui';
 interface Props {
   title: string;
   count: number;
+  index: number;
   percent: number;
   downloaded: boolean;
   disabled: boolean;
@@ -18,6 +19,7 @@ interface Props {
 export function CycleCard({
   title,
   count,
+  index,
   percent,
   downloaded,
   disabled,
@@ -30,7 +32,14 @@ export function CycleCard({
   const ui = useUi();
   const { colors } = useTheme();
   return (
-    <View style={[ui.gridCell, { padding: 8 }]}>
+    <View
+      style={{
+        flex: 1,
+        width: '100%',
+        paddingLeft: index % 2 === 1 ? 6 : 0,
+        paddingRight: index % 2 === 0 ? 6 : 0,
+      }}
+    >
       <View>
         <Pressable
           accessibilityRole="button"

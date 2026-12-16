@@ -93,7 +93,7 @@ export default function BooksScreen() {
               : 'Книг пока нет. Обновите каталог или измените фильтр.'}
           </Text>
         }
-        renderItem={({ item }) => {
+        renderItem={({ item, index }) => {
           const tracks = (catalog.data?.tracks ?? []).filter((track) =>
             item.books.some((book) => book.id === track.book_id),
           );
@@ -117,6 +117,7 @@ export default function BooksScreen() {
             );
           return (
             <CycleCard
+              index={index}
               title={item.title}
               count={item.books.length}
               resumeLabel={
