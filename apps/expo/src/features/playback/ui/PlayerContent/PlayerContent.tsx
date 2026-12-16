@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { Text, useWindowDimensions, View } from 'react-native';
 import Slider from '@react-native-community/slider';
 import { spacing, useTheme } from '@/shared/theme';
 import { formatTime } from '@/shared/lib';
@@ -43,9 +43,12 @@ export function PlayerContent({
 }: Props) {
   const ui = useUi();
   const { colors } = useTheme();
+  const { width, height } = useWindowDimensions();
+  // Stable intrinsic dimensions in both the Music page and the navigator modal.
+  const artworkHeight = Math.min(290, width - spacing.md * 2, height * 0.34);
   return (
-    <View style={{ flex: 1, justifyContent: 'space-evenly', gap: spacing.md }}>
-      <PlaybackArtwork playing={playing} label={label} style={{ flex: 1, minHeight: 250 }} />
+    <View style={{ gap: spacing.md }}>
+      <PlaybackArtwork playing={playing} label={label} style={{ height: artworkHeight }} />
       <View style={{ alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.sm }}>
         <Text numberOfLines={2} style={[ui.title, { textAlign: 'center' }]}>
           {title}

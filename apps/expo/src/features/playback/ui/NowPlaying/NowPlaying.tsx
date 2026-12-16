@@ -46,7 +46,7 @@ export function NowPlaying({ onClose }: Props) {
         {...panHandlers}
         style={[styles.sheet, { transform: [{ translateY: offset }] }]}
       >
-        <SafeAreaView edges={['bottom']} style={{ flex: 1, gap: 12 }}>
+        <SafeAreaView edges={['bottom']} style={{ gap: 12 }}>
           <View style={{ alignItems: 'center' }}>
             <View
               style={{ height: 4, width: 36, borderRadius: 2, backgroundColor: colors.border }}

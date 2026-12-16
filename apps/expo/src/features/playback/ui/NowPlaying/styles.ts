@@ -11,7 +11,6 @@ const createStyles = ({ colors }: ThemeDefinition) =>
       borderTopLeftRadius: 24,
       borderTopRightRadius: 24,
       gap: 12,
-      height: '92%',
       maxHeight: '94%',
     },
     cover: {

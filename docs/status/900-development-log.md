@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Remove stretched modal player geometry
+
+Removed forced 92%-screen modal height and flex-stretched playback content. Both Music and Now Playing now use the same intrinsic artwork height and spacing. Preserved exactly the same sheet-opening animation on all screens; no route-specific animation. Static checks and iOS Metro export passed; visual device comparison pending.
+
 ## 2026-12-16 — One player component for Music and Now Playing
 
 Extracted the Music-tab playback UI into shared feature PlayerContent and reused it identically in Now Playing: equalizer artwork, metadata, progress, ±15, previous/play/next. Removed playback-speed selector from modal and visual variants between renderers. Only shells and data/control callbacks vary. Static checks and iOS Metro export passed; device appearance not yet verified.
