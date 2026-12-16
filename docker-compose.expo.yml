@@ -1,0 +1,51 @@
+# Isolated local backend for the independent Expo client.
+# Use with --project-name tonezen-expo-local --env-file .env.expo-local.
+services:
+  db:
+    # The migration service owns application SQL; avoid image init scripts partially
+    # applying it before the migration ledger exists on a fresh local volume.
+    volumes: !override
+      - tonezen-postgres:/var/lib/postgresql/data
+
+  storage:
+    environment:
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+    volumes:
+      - expo-storage:/var/lib/storage
+
+  realtime:
+    container_name: tonezen-expo-local-realtime
+    networks:
+      default:
+        aliases:
+          - realtime-dev.supabase-realtime
+
+  kong:
+    depends_on: !override
+      auth:
+        condition: service_healthy
+      rest:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+      realtime:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+      storage-path-proxy:
+        condition: service_healthy
+      landing:
+        condition: service_healthy
+    ports: !override
+      - "127.0.0.1:18000:8000"
+
+volumes:
+  tonezen-postgres:
+    name: tonezen-expo-local-postgres
+  expo-storage:
+    name: tonezen-expo-local-storage
+  glitchtip-postgres:
+    name: tonezen-expo-local-glitchtip-postgres
+  glitchtip-uploads:
+    name: tonezen-expo-local-glitchtip-uploads

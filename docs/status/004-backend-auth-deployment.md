@@ -2,7 +2,7 @@
 
 ## Recovery decision — 2026-12-16
 
-User abandoned extraction of phone data and will restore progress manually from screenshots. Key search and emergency export no longer gate Expo development. The existing Kotlin installation remains outside the Expo task; no cleanup, upgrade or connection change is authorized by the separate-client work. Earlier investigation copied only the installed APK, not database or audio. New source implementation is tracked in status 007; actual backend restoration/deployment remains unverified.
+User abandoned extraction of phone data and will restore progress manually from screenshots. Key search and emergency export no longer gate Expo development. The existing Kotlin installation remains outside the Expo task; no cleanup, upgrade or connection change is authorized by the separate-client work. Earlier investigation copied only the installed APK, not database or audio. New source implementation is tracked in status 007; production backend restoration/deployment remains unverified. An isolated local Docker backend is now running for Expo simulator verification; see status 007.
 
 ## Deployment architecture and historical notes
 
