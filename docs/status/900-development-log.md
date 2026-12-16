@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Fix Now Playing swipe-down dismissal
+
+Now Playing captures downward sheet gestures at the top of its scroll content, translates the sheet and closes on sufficient movement; scrolling lower content and horizontal seek remain independent. All Expo static checks and iOS Metro bundle export passed. Device pointer-gesture test remains unverified.
+
 ## 2026-12-16 — Drag down expanded Now Playing without ScrollView conflict
 
 Made the expanded player sheet respond to downward drag gestures when its content is at the top, rather than only when dragging the small grip. ScrollView handles other movements; the modal can still be closed by chevron or backdrop. Static checks and device verification recorded in Expo status 007.
