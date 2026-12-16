@@ -1,5 +1,9 @@
 # 007 — Expo client
 
+## Book Watch settings floating sheet — 2026-12-16
+
+Compared Android `BookWatchSettingsDialog`/`BookWatchSettingsOverlay`: these settings are presented as an AlertDialog in the Kotlin client, not a detail page. The Expo `/watch/[id]` route now uses the same transparent-modal presentation as the library filter and renders its editing form inside the shared `FloatingSheet`, with the title in the sheet, scrollable content, keyboard-aware positioning, and a separated pinned Save footer. Closing the backdrop or dragging the handle dismisses edits; successful Save persists and closes, while validation or server errors keep the sheet open. The root mini player is suppressed behind this modal. This changes presentation only, retaining the existing Expo form fields/global check toggle rather than reworking the provider-specific Kotlin options. Static checks only; keyboard and simulator appearance unverified.
+
 ## Full-row switch interaction — 2026-12-16
 
 The shared Expo Switch now treats its entire card, label and description as one accessible switch target. A noninteractive native switch renders the checked state, avoiding nested press handlers/double toggles; the thumb is centered against the full card rather than the label line. Press feedback, disabled styling and controlled Save behavior remain. Static checks only; tactile/visual device verification is pending.

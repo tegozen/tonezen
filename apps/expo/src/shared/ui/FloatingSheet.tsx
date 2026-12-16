@@ -1,5 +1,15 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Animated, PanResponder, Pressable, StyleSheet, View } from 'react-native';
+import {
+  Animated,
+  Keyboard,
+  PanResponder,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { motion, radius, spacing, useTheme } from '../theme';
 
@@ -7,12 +17,38 @@ interface Props {
   children: ReactNode;
   footer?: ReactNode;
   variant?: 'sheet' | 'actions';
+  scrollable?: boolean;
+  keyboardAware?: boolean;
   onClose: () => void;
 }
 
-export function FloatingSheet({ children, footer, variant = 'sheet', onClose }: Props) {
+export function FloatingSheet({
+  children,
+  footer,
+  variant = 'sheet',
+  scrollable = false,
+  keyboardAware = false,
+  onClose,
+}: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const { height: screenHeight } = useWindowDimensions();
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  useEffect(() => {
+    if (!keyboardAware) return;
+    const show = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      (event) => setKeyboardHeight(event.endCoordinates.height),
+    );
+    const hide = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => setKeyboardHeight(0),
+    );
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, [keyboardAware]);
   const [offset] = useState(() => new Animated.Value(48));
 
   useEffect(() => {
@@ -57,7 +93,7 @@ export function FloatingSheet({ children, footer, variant = 'sheet', onClose }: 
           position: 'absolute',
           left: spacing.md,
           right: spacing.md,
-          bottom: insets.bottom + spacing.sm,
+          bottom: keyboardHeight ? keyboardHeight + spacing.sm : insets.bottom + spacing.sm,
           backgroundColor: variant === 'actions' ? 'transparent' : colors.surface,
           borderRadius: radius.sheet,
           overflow: variant === 'actions' ? 'visible' : 'hidden',
@@ -85,7 +121,23 @@ export function FloatingSheet({ children, footer, variant = 'sheet', onClose }: 
             />
           </View>
         ) : null}
-        {children}
+        {scrollable ? (
+          <ScrollView
+            style={{
+              maxHeight: Math.max(
+                140,
+                screenHeight - keyboardHeight - insets.top - (footer ? 160 : 90),
+              ),
+            }}
+            contentContainerStyle={{ flexGrow: 0 }}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="interactive"
+          >
+            {children}
+          </ScrollView>
+        ) : (
+          children
+        )}
         {footer ? (
           <View
             style={{

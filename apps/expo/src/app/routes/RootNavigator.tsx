@@ -53,9 +53,20 @@ export function RootNavigator() {
         <Stack.Screen name="account" options={{ title: 'Аккаунт' }} />
         <Stack.Screen name="storage" options={{ title: 'Хранилище' }} />
         <Stack.Screen name="book-watch" options={{ title: 'Новые книги' }} />
-        <Stack.Screen name="watch/[id]" options={{ title: 'Настройки новых книг' }} />
+        <Stack.Screen
+          name="watch/[id]"
+          options={{
+            headerShown: false,
+            presentation: 'transparentModal',
+            animation: 'fade',
+            contentStyle: { backgroundColor: 'transparent' },
+          }}
+        />
       </Stack>
-      {segments[0] !== '(tabs)' && segments[0] !== 'auth' && segments[0] !== 'library-filter' ? (
+      {segments[0] !== '(tabs)' &&
+      segments[0] !== 'auth' &&
+      segments[0] !== 'library-filter' &&
+      segments[0] !== 'watch' ? (
         <SafeAreaView
           edges={['bottom']}
           pointerEvents="box-none"

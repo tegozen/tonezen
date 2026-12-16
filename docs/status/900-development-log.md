@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Present Book Watch settings in shared sheet
+
+Aligned the Expo Book Watch settings presentation with Kotlin dialog behavior: transparent-modal route, scrollable and keyboard-aware FloatingSheet form, fixed separated Save footer, dismiss on backdrop/drag and close after successful save. Preserved existing validation, query editing and global check toggle; typecheck, lint, Steiger and format checks passed; no simulator visual verification.
+
 ## 2026-12-16 — Make shared switch a full-row touch target
 
 Changed the shared Expo Switch to use an accessible full-card press target with a visual-only native switch, centered vertically across both label and subtitle. Preserved explicit-save state behavior; visual verification remains pending.
