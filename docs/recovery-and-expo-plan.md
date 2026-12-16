@@ -14,6 +14,6 @@ The independent source now contains routing/tabs, library/cycles/chapters/music,
 
 ## Acceptance and release
 
-Dependency installation/lockfile, typecheck, separate development-client build and device verification remain unperformed. Repository policy still requires explicit requests to run those commands. Acceptance must cover foreground/background playback, queue transitions, native controls, persistent positions, reconnect/offline JWT, account switches, late pull/ack responses, download interruption/link expiry/full storage, large catalogs and notification navigation.
+Dependency installation/lockfile and static TypeScript, ESLint, FSD, formatting and SDK compatibility checks are complete. The iOS simulator build, local login/catalog loading and cold SQLite session restoration were verified. Android Expo builds and full device acceptance remain unverified. Repository policy still requires explicit requests to run those commands. Acceptance must cover foreground/background playback, queue transitions, native controls, persistent positions, reconnect/offline JWT, account switches, late pull/ack responses, download interruption/link expiry/full storage, large catalogs and notification navigation.
 
 Do not replace, uninstall or reconfigure the Kotlin app as part of this implementation. Separate APK configuration uses com.tonezen.expo. Native compatibility and visual parity require actual verification before declaring a release ready.
