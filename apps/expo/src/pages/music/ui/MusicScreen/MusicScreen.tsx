@@ -84,7 +84,7 @@ export default function MusicScreen() {
           flexGrow: 1,
           paddingHorizontal: spacing.md,
           paddingTop: spacing.md,
-          paddingBottom: spacing.md,
+          paddingBottom: spacing.xxl,
           gap: spacing.md,
         }}
         contentInsetAdjustmentBehavior="never"
