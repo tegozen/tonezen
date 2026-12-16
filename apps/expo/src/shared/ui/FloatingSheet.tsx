@@ -5,10 +5,11 @@ import { motion, radius, spacing, useTheme } from '../theme';
 
 interface Props {
   children: ReactNode;
+  footer?: ReactNode;
   onClose: () => void;
 }
 
-export function FloatingSheet({ children, onClose }: Props) {
+export function FloatingSheet({ children, footer, onClose }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [offset] = useState(() => new Animated.Value(48));
@@ -82,6 +83,17 @@ export function FloatingSheet({ children, onClose }: Props) {
           />
         </View>
         {children}
+        {footer ? (
+          <View
+            style={{
+              borderTopWidth: StyleSheet.hairlineWidth,
+              borderTopColor: colors.border,
+              padding: spacing.md,
+            }}
+          >
+            {footer}
+          </View>
+        ) : null}
       </Animated.View>
     </View>
   );
