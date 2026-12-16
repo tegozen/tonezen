@@ -151,14 +151,39 @@ export default function BookScreen() {
               if (catalog) action.mutate(() => playBook(catalog, id, playbackDecisions, track.id));
             }}
             onDownload={() => action.mutate(() => enqueue(track, priority.USER))}
-            onRemove={() => action.mutate(() => controlDownload(track.id, 'remove'))}
+            onRemove={() =>
+              action.mutate(async () => {
+                if (
+                  !(await confirm(
+                    'Удалить загрузку?',
+                    'Файл будет удалён с устройства. Прогресс прослушивания сохранится.',
+                  ))
+                )
+                  return;
+                await controlDownload(track.id, 'remove');
+              })
+            }
             onUnmark={() =>
               action.mutate(async () => {
+                if (
+                  !(await confirm(
+                    'Сбросить прогресс главы?',
+                    'Текущая позиция прослушивания главы будет сброшена.',
+                  ))
+                )
+                  return;
                 await writeProgress(await activeOwner(), id, track.id, 0);
               })
             }
             onMark={() =>
               action.mutate(async () => {
+                if (
+                  !(await confirm(
+                    'Отметить главу прослушанной?',
+                    'Текущая позиция главы изменится на её конец.',
+                  ))
+                )
+                  return;
                 await writeProgress(await activeOwner(), id, track.id, track.duration_ms ?? 1);
               })
             }

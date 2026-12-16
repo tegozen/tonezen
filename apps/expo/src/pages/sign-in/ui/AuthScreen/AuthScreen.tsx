@@ -1,5 +1,5 @@
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { spacing, useTheme } from '@/shared/theme';
 import { Field, Button, Card, Notice, useUi } from '@/shared/ui';
 import { useAuthForm } from '../../model/useAuthForm';
@@ -7,10 +7,11 @@ import { AuthIntro } from './AuthIntro';
 export default function AuthScreen() {
   const ui = useUi();
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const { values, mode, verified, sent, action, change, changeMode, submit, verify } =
     useAuthForm();
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={ui.screen}>
+    <View style={ui.screen}>
       <KeyboardAvoidingView
         style={ui.screen}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -24,8 +25,8 @@ export default function AuthScreen() {
           keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
           contentContainerStyle={{
             paddingHorizontal: spacing.md,
-            paddingTop: spacing.compact,
-            paddingBottom: spacing.xxl,
+            paddingTop: insets.top + spacing.compact,
+            paddingBottom: insets.bottom + spacing.xxl,
             gap: spacing.compact,
           }}
         >
@@ -136,6 +137,6 @@ export default function AuthScreen() {
           ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }

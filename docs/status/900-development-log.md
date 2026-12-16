@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Safe-area content padding and destructive download confirmations
+
+Changed Auth scroll layout to fill the screen and apply top/bottom safe-area insets to the scrolling content, not outside the scroll viewport. Added explicit confirmations for single download deletion, cancellation/removal of partial files, cancel-all downloads, chapter download deletion, and chapter progress overrides. No commands, tests, builds, or runtime checks performed.
+
 ## 2026-12-16 — Login safe area and offline-preserving session recovery
 
 Restructured auth screen to scroll within safe area and avoid the keyboard; moved Forgot Password to an accessible text action beneath the form. Cold startup restores a confirmed SQLite session and migrates older Supabase sessions before any network refresh, so missing connectivity/expired JWT cannot redirect established users to login. Explicit logout clears local entitlement with a persistent marker, and reconnect attempts remote token renewal. No native/device or automated verification performed.

@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
 import { useAction } from '@/shared/lib';
 import { useDownloads, controlDownload } from '@/entities/download/index.runtime';
+import { confirm } from '@/features/playback/index.runtime';
 import { Button, IconButton, ProgressLine, ScreenHeader, useUi } from '@/shared/ui';
 export default function DownloadsScreen() {
   const ui = useUi();
@@ -28,8 +29,16 @@ export default function DownloadsScreen() {
                 <Button
                   secondary
                   title="Остановить все загрузки"
+                  disabled={action.isPending}
                   onPress={() =>
                     action.mutate(async () => {
+                      if (
+                        !(await confirm(
+                          'Остановить все загрузки?',
+                          'Незавершённые загрузки будут отменены и их файлы удалены.',
+                        ))
+                      )
+                        return;
                       for (const entry of active) await controlDownload(entry.id, 'remove');
                     })
                   }
@@ -75,7 +84,22 @@ export default function DownloadsScreen() {
               <IconButton
                 icon={row.state === 'done' ? 'trash-outline' : 'close'}
                 label={row.state === 'done' ? 'Удалить загрузку' : 'Отменить загрузку'}
-                onPress={() => action.mutate(() => controlDownload(row.id, 'remove'))}
+                disabled={action.isPending}
+                onPress={() =>
+                  action.mutate(async () => {
+                    const deleting = row.state === 'done';
+                    if (
+                      !(await confirm(
+                        deleting ? 'Удалить загрузку?' : 'Отменить загрузку?',
+                        deleting
+                          ? 'Файл будет удалён с устройства. Прогресс прослушивания сохранится.'
+                          : 'Загрузка будет отменена, а незавершённый файл удалён.',
+                      ))
+                    )
+                      return;
+                    await controlDownload(row.id, 'remove');
+                  })
+                }
               />
             </View>
             <ProgressLine
