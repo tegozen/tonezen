@@ -91,8 +91,8 @@ export function FloatingSheet({
       <Animated.View
         style={{
           position: 'absolute',
-          left: spacing.md,
-          right: spacing.md,
+          left: spacing.sm,
+          right: spacing.sm,
           bottom: keyboardHeight ? keyboardHeight + spacing.sm : insets.bottom + spacing.sm,
           backgroundColor: variant === 'actions' ? 'transparent' : colors.surface,
           borderRadius: radius.sheet,
