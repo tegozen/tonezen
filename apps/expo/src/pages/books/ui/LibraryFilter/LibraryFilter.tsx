@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import { Button, ChoiceChip, useUi } from '@/shared/ui';
+import { Button, SegmentedControl, useUi } from '@/shared/ui';
 import { useStyles } from './styles';
 
 interface Props {
@@ -19,15 +19,23 @@ export function LibraryFilter({ downloaded, recent, onApply, onClose }: Props) {
   return (
     <View style={styles.sheet}>
       <Text style={ui.heading}>Поиск и фильтр</Text>
-      <View style={ui.row}>
-        <ChoiceChip title="Все" selected={!localOnly} onPress={() => setLocalOnly(false)} />
-        <ChoiceChip title="Загруженные" selected={localOnly} onPress={() => setLocalOnly(true)} />
-      </View>
+      <SegmentedControl
+        options={[
+          { label: 'Все', value: 'all' },
+          { label: 'Загруженные', value: 'downloaded' },
+        ]}
+        value={localOnly ? 'downloaded' : 'all'}
+        onChange={(value) => setLocalOnly(value === 'downloaded')}
+      />
       <Text style={ui.muted}>Сортировка</Text>
-      <View style={ui.row}>
-        <ChoiceChip title="Недавно слушали" selected={byRecent} onPress={() => setByRecent(true)} />
-        <ChoiceChip title="Название" selected={!byRecent} onPress={() => setByRecent(false)} />
-      </View>
+      <SegmentedControl
+        options={[
+          { label: 'Недавно слушали', value: 'recent' },
+          { label: 'Название', value: 'title' },
+        ]}
+        value={byRecent ? 'recent' : 'title'}
+        onChange={(value) => setByRecent(value === 'recent')}
+      />
       <Button
         secondary
         title="Сбросить"
