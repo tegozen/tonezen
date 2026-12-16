@@ -1,5 +1,9 @@
 # 007 — Expo client
 
+## Swipe to stop a paused mini player — 2026-12-16
+
+The shared Expo mini-player now supports a horizontal swipe in either direction when the current player is in Ready state but not playing (paused). A deliberate gesture dismisses the mini-player with a short horizontal animation, then invokes the existing playback `stop` command, which checkpoints the current media position before clearing the native queue and stored playback plan. Playing, buffering and error states cannot be swipe-dismissed. Non-qualifying gestures snap back; regular title/cover tap expands Now Playing, and play/pause button behavior is unchanged. The tab bar remains in place. TypeScript, ESLint, FSD, Prettier and whitespace checks passed; gesture behavior on a simulator/device remains unverified.
+
 ## Bottom island internal vertical breathing room — 2026-12-16
 
 Increased mini-player row top/bottom padding from 8 to 12 and expanded the tabbar from 56 to 64 high, with 8px vertical padding inside it. The shared floating island outer side and safe-area insets, button sizes and progress divider are unchanged. TypeScript, ESLint, Steiger, Prettier and git diff --check passed; visual simulator validation not performed.

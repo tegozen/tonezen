@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Swipe paused mini player to stop
+
+Enabled left/right swipe-to-stop only when the mini player is paused (RNTP Ready + not playing). Animate dismiss, then call the existing checkpointing stop/queue cleanup; short or vertical swipes do not dismiss. Static checks passed; device gesture test remains pending.
+
 ## 2026-12-16 — Increase floating island internal vertical spacing
 
 Added more top/bottom breathing room inside the mini-player section and tab controls without changing the external island insets or action sizing. TypeScript, ESLint, Steiger, Prettier and whitespace checks passed; visual check not performed.

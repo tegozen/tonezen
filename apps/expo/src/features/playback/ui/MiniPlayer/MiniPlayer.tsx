@@ -1,21 +1,98 @@
-import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
-import { useActiveMediaItem, useIsPlaying, useProgress } from '@rntp/player';
+import { useCallback, useMemo, useState } from 'react';
+import { Animated, PanResponder, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import {
+  PlaybackState,
+  useActiveMediaItem,
+  useIsPlaying,
+  usePlaybackState,
+  useProgress,
+} from '@rntp/player';
+import { motion } from '@/shared/theme';
 import { useAction } from '@/shared/lib';
-import { pause, resume } from '../../model/commands';
+import { pause, resume, stop } from '../../model/commands';
 import { NowPlaying } from '../NowPlaying/NowPlaying';
 import { IconButton, MediaCover, ProgressLine } from '@/shared/ui';
 import { useStyles } from './styles';
+
 export function MiniPlayer() {
   const styles = useStyles();
   const item = useActiveMediaItem();
   const playing = useIsPlaying();
+  const playbackState = usePlaybackState();
+  const paused = playbackState === PlaybackState.Ready && !playing;
   const progress = useProgress();
-  const action = useAction();
+  const { mutate, mutateAsync, isPending } = useAction();
   const [expanded, setExpanded] = useState(false);
+  const { width } = useWindowDimensions();
+  const [translateX] = useState(() => new Animated.Value(0));
+  const [dismissing, setDismissing] = useState(false);
+
+  const reset = useCallback(() => {
+    Animated.spring(translateX, { toValue: 0, useNativeDriver: true }).start();
+  }, [translateX]);
+
+  const dismiss = useCallback(
+    (direction: number) => {
+      if (dismissing || !paused || !item || isPending) {
+        reset();
+        return;
+      }
+      setDismissing(true);
+      Animated.timing(translateX, {
+        toValue: direction * width,
+        duration: motion.exit,
+        useNativeDriver: true,
+      }).start(({ finished }) => {
+        if (!finished) {
+          setDismissing(false);
+          reset();
+          return;
+        }
+        void mutateAsync(stop)
+          .finally(() => {
+            setDismissing(false);
+            translateX.setValue(0);
+          })
+          .catch(() => undefined);
+      });
+    },
+    [dismissing, paused, item, isPending, mutateAsync, width, translateX, reset],
+  );
+
+  const swipe = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_, gesture) =>
+          !!item &&
+          paused &&
+          !isPending &&
+          !dismissing &&
+          Math.abs(gesture.dx) > 14 &&
+          Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.3,
+        onPanResponderMove: (_, gesture) => {
+          if (!dismissing) translateX.setValue(gesture.dx);
+        },
+        onPanResponderRelease: (_, gesture) => {
+          if (
+            Math.abs(gesture.dx) > 72 ||
+            (Math.abs(gesture.dx) > 30 && Math.abs(gesture.vx) > 0.8)
+          ) {
+            dismiss(gesture.dx < 0 ? -1 : 1);
+          } else {
+            reset();
+          }
+        },
+        onPanResponderTerminate: reset,
+      }),
+    [item, paused, isPending, dismissing, translateX, dismiss, reset],
+  );
+
   if (!item) return null;
   return (
-    <View style={styles.container}>
+    <Animated.View
+      {...swipe.panHandlers}
+      style={[styles.container, { transform: [{ translateX }] }]}
+    >
       <View style={styles.row}>
         <Pressable
           accessibilityRole="button"
@@ -41,13 +118,13 @@ export function MiniPlayer() {
           filled
           icon={playing ? 'pause' : 'play'}
           label={playing ? 'Пауза' : 'Воспроизвести'}
-          onPress={() => action.mutate(playing ? pause : resume)}
+          onPress={() => mutate(playing ? pause : resume)}
         />
       </View>
       <ProgressLine
         percent={progress.duration ? (progress.position / progress.duration) * 100 : 0}
       />
       <NowPlaying visible={expanded} onClose={() => setExpanded(false)} />
-    </View>
+    </Animated.View>
   );
 }
