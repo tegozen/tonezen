@@ -7,8 +7,16 @@ import { useTheme, spacing } from '@/shared/theme';
 import { useAction, formatTime, requestRefresh } from '@/shared/lib';
 import { useCatalog, useWave } from '@/entities/library/index.runtime';
 import { useDownloads, enqueue, priority } from '@/entities/download/index.runtime';
-import { playQueue, pause, resume, advance, seekTo } from '@/features/playback/index.runtime';
+import {
+  playQueue,
+  pause,
+  resume,
+  advance,
+  seekTo,
+  seekBy,
+} from '@/features/playback/index.runtime';
 import { ActionMenu, IconButton, PlaybackArtwork, ScreenHeader, useUi } from '@/shared/ui';
+import { SeekButton } from '@/features/playback';
 
 export default function MusicScreen() {
   const ui = useUi();
@@ -130,9 +138,14 @@ export default function MusicScreen() {
             flexDirection: 'row',
             justifyContent: 'center',
             alignItems: 'center',
-            gap: spacing.lg,
+            gap: spacing.sm,
           }}
         >
+          <SeekButton
+            seconds={-15}
+            disabled={!isCurrentMusic || action.isPending}
+            onPress={() => action.mutate(() => seekBy(-15))}
+          />
           <IconButton
             icon="play-skip-back"
             label="Предыдущий трек"
@@ -154,6 +167,11 @@ export default function MusicScreen() {
             size={52}
             disabled={!isCurrentMusic || action.isPending}
             onPress={() => action.mutate(() => advance())}
+          />
+          <SeekButton
+            seconds={15}
+            disabled={!isCurrentMusic || action.isPending}
+            onPress={() => action.mutate(() => seekBy(15))}
           />
         </View>
       </ScrollView>

@@ -1,5 +1,9 @@
 # 007 — Expo client
 
+## Music tab ±15 second seek controls — 2026-12-16
+
+The full Music screen now shows the same `SeekButton` controls as expanded Now Playing: −15 seconds before Previous track, +15 seconds after Next track, with the original Play/Pause in the center. Both use `seekBy`, which clamps and checkpoints the new position. The buttons are disabled when no music track is active or a playback action is pending, avoiding seeking into a different audiobook session. The five-button row uses compact spacing to fit standard phone widths. `SeekButton` is exposed through the playback feature public UI entry point and gains an optional accessible disabled state. TypeScript, ESLint, Steiger, Prettier, and git diff --check passed; visual simulator verification pending.
+
 ## Shared large music artwork in the expanded player — 2026-12-16
 
 Aligned the **upper artwork area** of `/now-playing` to the existing Music screen after a screenshot showed that Music uses a large gradient card with mint animated equalizer bars and uppercase «СЕЙЧАС ИГРАЕТ», whereas expanded Now Playing still used the older decorative `MediaCover`. Extracted the existing PlaybackVisualizer into `shared/ui`, and introduced one `PlaybackArtwork` composed of the same theme gradient, equalizer and label for both screens. The larger Music screen layout remains unchanged; the modal's cover responds to the viewport and uses a compact visualizer only on narrow-height screens. The modal's metadata, seek, playback controls and speed controls below the artwork remain as they were. The animation reflects Play/Pause but is decorative, not a sampled audio waveform. Expo typecheck, lint, FSD, Prettier, whitespace checks and iOS Metro export passed. Visual parity on device remains unverified.

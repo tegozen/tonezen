@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Add ±15 second seek controls to Music
+
+Added the shared playback SeekButtons at both ends of the Music screen control row, disabled when playback is not the active music item. The same seekBy command as Now Playing preserves position checkpoints. Static checks passed; device visual validation pending.
+
 ## 2026-12-16 — Reuse Music artwork in expanded Now Playing
 
 Moved the existing animated equalizer into shared UI and created a shared gradient playback-artwork card for the Music tab and Now Playing. Modal upper artwork now matches the tab, with compact bar sizing for short screens. Bottom controls unchanged. Static quality checks and iOS Metro export passed; visual device verification pending.
