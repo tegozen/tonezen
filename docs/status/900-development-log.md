@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Do not hide mini player on pause
+
+Removed stale local dismissal state that hid the mini-player on Pause after a previous swipe. Active media item controls visibility; stop/queue clearing is the only gesture dismissal path. Checks and device verification recorded in Expo status 007.
+
 ## 2026-12-16 — Reveal tab bar corners proportionally during swipe
 
 Linked tab top-left/right corner radii to the mini-player horizontal swipe using one shared Animated.Value, directional interpolation, and reset on new media. The lower tab band remains stationary and corners reset on cancelled gestures. Static checks completed, device confirmation pending.

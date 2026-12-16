@@ -25,7 +25,6 @@ export function MiniPlayer({ swipeX }: { swipeX: Animated.Value }) {
   const [expanded, setExpanded] = useState(false);
   const { width } = useWindowDimensions();
   const [dismissing, setDismissing] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
     // A new media item must not inherit the previous item's swipe offset.
@@ -56,7 +55,6 @@ export function MiniPlayer({ swipeX }: { swipeX: Animated.Value }) {
         // Move the entire upper strip, including its background and outline.
         // The layout wrapper is transparent and does not clip the swipe.
         void mutateAsync(stop)
-          .then(() => setDismissed(true))
           .catch(reset)
           .finally(() => setDismissing(false));
       });
@@ -92,7 +90,8 @@ export function MiniPlayer({ swipeX }: { swipeX: Animated.Value }) {
     [item, paused, isPending, dismissing, swipeX, dismiss, reset],
   );
 
-  if (!item || (dismissed && !playing)) return null;
+  // Pausing does not dismiss a session: only clearing the queue removes this row.
+  if (!item) return null;
   return (
     <Animated.View
       {...swipe.panHandlers}

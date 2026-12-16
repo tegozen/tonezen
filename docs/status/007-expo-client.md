@@ -1,5 +1,9 @@
 # 007 — Expo client
 
+## Keep mini-player visible on pause after a previous dismiss — 2026-12-16
+
+Fixed stale `dismissed` state in the mini-player: a previously swipe-dismissed session left that boolean set even when a new track began playing. On its next pause, the condition `dismissed && !playing` hid the player without a swipe. Removed the redundant local dismissal state; only the presence of the active RNTP media item now determines whether the mini-player row exists, while `playing` only controls the Play/Pause button and swipe eligibility. An intentional swipe still calls `stop`, checkpoints position, and clears the media queue, which makes the mini-player disappear. TypeScript, ESLint, Steiger, Prettier and whitespace checks passed; simulator playback verification pending.
+
 ## Proportional reveal of tab bar top corners during player swipe — 2026-12-16
 
 The bottom tab band now interpolates its upper corner radii from the same horizontal Animated.Value that translates the mini-player row. Swiping the paused mini-player right progressively rounds the tab bar's top-left corner; swiping left rounds its top-right corner, reaching the normal 24px radius after roughly 120px of exposure. Releasing without dismissing springs both back to zero with the player. After a successful stop, absence of the active item gives the stationary tab-only island both full top radii. New media items reset the shared displacement to zero. The same JS-driven animation value is used for translation and corner radius (avoiding unsupported native-driver radius interpolation). No new container/background layer was introduced. Static tests passed; visual simulator validation pending.
