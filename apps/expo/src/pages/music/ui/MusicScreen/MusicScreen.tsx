@@ -71,10 +71,18 @@ export default function MusicScreen() {
                   downloaded === tracks.length && tracks.length
                     ? 'Вся музыка скачана'
                     : 'Скачать все треки',
+                icon:
+                  downloaded === tracks.length && tracks.length
+                    ? 'checkmark-circle-outline'
+                    : 'cloud-download-outline',
                 disabled: !tracks.length || downloaded === tracks.length || action.isPending,
                 onPress: downloadAll,
               },
-              { title: 'Обновить библиотеку', onPress: () => action.mutate(requestRefresh) },
+              {
+                title: 'Обновить библиотеку',
+                icon: 'refresh-outline',
+                onPress: () => action.mutate(requestRefresh),
+              },
             ]}
           />
         }

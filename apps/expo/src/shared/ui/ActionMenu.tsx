@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { radius, spacing, useTheme } from '../theme';
 import { ToastHost } from '../toast';
@@ -11,6 +12,7 @@ export interface MenuAction {
   onPress: () => void;
   destructive?: boolean;
   disabled?: boolean;
+  icon?: ComponentProps<typeof Ionicons>['name'];
 }
 
 export function ActionMenu({
@@ -47,38 +49,73 @@ export function ActionMenu({
               <Text style={[ui.muted, { textAlign: 'center', padding: spacing.md, fontSize: 13 }]}>
                 {label}
               </Text>
-              {actions.map((action) => (
-                <Pressable
-                  key={action.title}
-                  accessibilityRole="button"
-                  accessibilityState={{ disabled: !!action.disabled }}
-                  disabled={action.disabled}
-                  onPress={() => {
-                    setOpen(false);
-                    action.onPress();
-                  }}
-                  style={({ pressed }) => ({
-                    minHeight: 56,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    paddingHorizontal: spacing.md,
-                    paddingVertical: spacing.compact,
-                    borderTopWidth: StyleSheet.hairlineWidth,
-                    borderTopColor: colors.border,
-                    opacity: action.disabled ? 0.4 : pressed ? 0.6 : 1,
-                  })}
-                >
-                  <Text
-                    style={[
-                      ui.text,
-                      { textAlign: 'center' },
-                      action.destructive && { color: colors.danger },
-                    ]}
+              {actions.map((action) => {
+                const inactive = !!action.disabled;
+                const tint = inactive
+                  ? colors.muted
+                  : action.destructive
+                    ? colors.danger
+                    : colors.accent;
+                return (
+                  <Pressable
+                    key={action.title}
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: inactive }}
+                    disabled={inactive}
+                    onPress={() => {
+                      setOpen(false);
+                      action.onPress();
+                    }}
+                    style={({ pressed }) => ({
+                      minHeight: 64,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: spacing.compact,
+                      paddingHorizontal: spacing.md,
+                      paddingVertical: spacing.sm,
+                      borderTopWidth: StyleSheet.hairlineWidth,
+                      borderTopColor: colors.border,
+                      backgroundColor: pressed ? colors.elevated : colors.surface,
+                    })}
                   >
-                    {action.title}
-                  </Text>
-                </Pressable>
-              ))}
+                    <View
+                      style={{
+                        width: 36,
+                        height: 36,
+                        borderRadius: radius.sm,
+                        backgroundColor: colors.elevated,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Ionicons
+                        name={
+                          action.icon ??
+                          (inactive ? 'checkmark-circle-outline' : 'ellipsis-horizontal')
+                        }
+                        color={tint}
+                        size={20}
+                      />
+                    </View>
+                    <Text
+                      numberOfLines={2}
+                      style={[
+                        ui.text,
+                        {
+                          flex: 1,
+                          color: inactive ? colors.muted : colors.text,
+                          fontWeight: '500',
+                        },
+                      ]}
+                    >
+                      {action.title}
+                    </Text>
+                    {!inactive ? (
+                      <Ionicons name="chevron-forward" size={17} color={colors.muted} />
+                    ) : null}
+                  </Pressable>
+                );
+              })}
             </View>
             <Pressable
               accessibilityRole="button"
