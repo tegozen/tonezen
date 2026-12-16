@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Stabilize Expo ↔ local Tonezen backend interaction
+
+Verified public Kong API/Auth health and catalog routes against the running local Docker stack; catalog has demo data. Reworked progress sync to coalesce checkpoints, avoid full query refetches, and re-create remote CAS records missing after a DB reset without discarding local progress. Made authenticated requests restore retained offline sessions on reconnect; public endpoints no longer depend on token refresh. Local server reachability does not require public Internet, and Profile shows actual API health. Separated Book Watch action and pull-refresh indicators. Authenticated end-to-end tests, mobile playback and offline/reconnect scenarios remain unverified; no tests/builds executed.
+
 ## 2026-12-16 — Stop cycle Play from animating pull-to-refresh
 
 Split Books tab's refresh and playback mutation states. Only manual pull updates FlashList `refreshing`, and playback no longer invalidates all queries on success. No tests, builds or simulator verification performed.

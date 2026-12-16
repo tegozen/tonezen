@@ -53,7 +53,7 @@ export async function localFile(id: string, filename?: string): Promise<string |
 export async function enqueue(track: DownloadableTrack, rank: number): Promise<void> {
   if (await localFile(track.id, track.filename)) return;
   const network = await NetInfo.fetch();
-  if (!network.isConnected || network.isInternetReachable === false) {
+  if (network.isConnected === false) {
     if (rank === priority.USER) throw new Error('Нет сети');
     if (rank === priority.PREFETCH) return;
   }
@@ -81,7 +81,7 @@ export async function awaitFile(track: DownloadableTrack): Promise<string> {
   const uri = await localFile(track.id, track.filename);
   if (uri) return uri;
   const network = await NetInfo.fetch();
-  if (!network.isConnected || network.isInternetReachable === false)
+  if (network.isConnected === false)
     throw new Error('Нет сети. Глава не скачана.');
   await enqueue(track, priority.PLAY);
   const now = await localFile(track.id, track.filename);
@@ -114,7 +114,7 @@ export async function pump(): Promise<void> {
   starting = true;
   try {
     const network = await NetInfo.fetch();
-    if (!network.isConnected || network.isInternetReachable === false) return;
+    if (network.isConnected === false) return;
     const row = (await listDownloads())
       .filter((item) => item.state === 'queued')
       .sort((a, b) => a.priority - b.priority)[0];

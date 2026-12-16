@@ -2,15 +2,35 @@ import { z } from 'zod';
 import { request, HttpError } from '@/shared/api';
 import { remoteProgressSchema } from '../model/progress';
 import { activeOwner } from '@/shared/auth';
-import { acknowledge, applyRemote, autoFlushable, progressFor } from '../model/progressRepository';
-let running: Promise<void> | undefined;
+import { acknowledge, applyRemote, autoFlushable, progressFor, resetMissingRemote } from '../model/progressRepository';
+interface PendingSync {
+  promise: Promise<void>;
+  rerun: boolean;
+}
+const activeSyncs = new Map<string, PendingSync>();
+
+// Several checkpoints may arrive while a request is in flight. Coalesce them
+// into one trailing pass, instead of recursively queuing one HTTP pull per tap.
 export function syncProgress(owner: string): Promise<void> {
   if (owner === 'local') return Promise.resolve();
-  if (running) return running.catch(() => undefined).then(() => syncProgress(owner));
-  running = perform(owner).finally(() => {
-    running = undefined;
-  });
-  return running;
+  const active = activeSyncs.get(owner);
+  if (active) {
+    active.rerun = true;
+    return active.promise;
+  }
+  const operation: PendingSync = { promise: Promise.resolve(), rerun: false };
+  operation.promise = (async () => {
+    try {
+      do {
+        operation.rerun = false;
+        await perform(owner);
+      } while (operation.rerun && (await validOwner(owner)));
+    } finally {
+      activeSyncs.delete(owner);
+    }
+  })();
+  activeSyncs.set(owner, operation);
+  return operation.promise;
 }
 async function validOwner(owner: string) {
   return (await activeOwner()) === owner;
@@ -24,7 +44,7 @@ async function perform(owner: string): Promise<void> {
   for (const remote of pulled.progress) await applyRemote(owner, remote);
   // Every flush is preceded by a successful pull for this owner.
   for (const head of await autoFlushable(owner)) {
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < 3; attempt++) {
       if (!(await validOwner(owner))) return;
       const latest = (await progressFor(owner)).find((item) => item.bookId === head.bookId);
       if (!latest?.pending) break;
@@ -50,7 +70,7 @@ async function perform(owner: string): Promise<void> {
           .parse(error.payload);
         if (!(await validOwner(owner))) return;
         if (conflict.progress) await applyRemote(owner, conflict.progress);
-        else break;
+        else await resetMissingRemote(owner, head.bookId);
         if (!(await autoFlushable(owner)).some((item) => item.bookId === head.bookId)) break;
       }
     }

@@ -16,6 +16,7 @@ export default function BookWatchScreen() {
   const { session } = useSession();
   const { data: snapshot } = useWatches();
   const action = useAction();
+  const refreshAction = useAction();
   const [filter, setFilter] = useState('active');
   const owner = session?.user.id ?? '';
   const events = (snapshot?.events ?? []).filter(
@@ -26,8 +27,8 @@ export default function BookWatchScreen() {
   );
   return (
     <Page
-      onRefresh={() => action.mutate(() => refreshWatches(owner))}
-      refreshing={action.isPending}
+      onRefresh={() => refreshAction.mutate(() => refreshWatches(owner))}
+      refreshing={refreshAction.isPending}
     >
       <Stack.Screen
         options={{

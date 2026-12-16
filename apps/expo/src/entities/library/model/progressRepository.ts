@@ -113,6 +113,16 @@ export function acknowledge(owner: string, sent: Progress, remote: RemoteProgres
     );
   });
 }
+/** A server reset can remove a previously acknowledged row. Keep the local
+ * position and pending edits, but allow re-creating the remote row at revision 0. */
+export function resetMissingRemote(owner: string, bookId: string): Promise<void> {
+  return locked(async () => {
+    const head = await read(owner, bookId);
+    if (!head?.pending) return;
+    await put({ ...head, revision: 0, server: undefined });
+  });
+}
+
 export function chooseProgress(
   owner: string,
   bookId: string,

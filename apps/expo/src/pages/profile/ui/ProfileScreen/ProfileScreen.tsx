@@ -1,5 +1,5 @@
-import { useNetInfo } from '@react-native-community/netinfo';
 import { readCache } from '@/shared/api';
+import { serverConfig } from '@/shared/config';
 import { z } from 'zod';
 import { Text, View, Image, Pressable } from 'react-native';
 import { router } from 'expo-router';
@@ -15,12 +15,30 @@ import { confirm } from '@/features/playback/index.runtime';
 import { Page, Button, Card, IconButton, ScreenHeader, SettingsRow, useUi } from '@/shared/ui';
 export default function ProfileScreen() {
   const ui = useUi();
-  const network = useNetInfo();
   const { session } = useSession();
   const action = useAction();
   const heads = useProgress();
   const watches = useWatches();
   const owner = session?.user.id ?? '';
+  const server = useQuery({
+    queryKey: ['server-health'],
+    queryFn: async () => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 2500);
+      try {
+        const response = await fetch(serverConfig().url + '/api/v1/health', {
+          signal: controller.signal,
+        });
+        return response.ok;
+      } catch {
+        return false;
+      } finally {
+        clearTimeout(timeout);
+      }
+    },
+    refetchInterval: 30000,
+    retry: false,
+  });
   const profile = useQuery({
     queryKey: ['profile', owner],
     queryFn: async () => (await cachedProfile(owner)) ?? null,
@@ -39,9 +57,7 @@ export default function ProfileScreen() {
           title="Профиль"
           trailing={
             <Text style={ui.muted}>
-              {network.isConnected && network.isInternetReachable !== false
-                ? '● Онлайн'
-                : '● Офлайн'}
+              {server.data ? '● Сервер доступен' : '● Сервер недоступен'}
             </Text>
           }
         />

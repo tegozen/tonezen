@@ -32,8 +32,8 @@ async function serverReachable(): Promise<boolean> {
 
 export function refreshAll(): Promise<void> {
   syncing ??= (async () => {
-    const network = await NetInfo.fetch();
-    if (!network.isConnected || network.isInternetReachable === false) return;
+    // A LAN/loopback Tonezen server works even without public Internet.
+    if (!(await serverReachable())) return;
     const owner = await activeOwner();
     const results = await Promise.allSettled([
       refreshCatalog(),
@@ -193,8 +193,7 @@ export async function startRuntime(
     return reconnecting;
   }
   const network = NetInfo.addEventListener((state) => {
-    if (state.isConnected && state.isInternetReachable !== false)
-      void reconnect().catch(backgroundFailure);
+    if (state.isConnected !== false) void reconnect().catch(backgroundFailure);
   });
   const app = AppState.addEventListener('change', (state) => {
     if (state === 'active') void reconnect().catch(backgroundFailure);
@@ -202,7 +201,12 @@ export async function startRuntime(
   });
   const events = dataEvents.subscribe((kind) => {
     void queryClient.invalidateQueries({ queryKey: [kind === 'profile' ? 'profile' : 'progress'] });
-    if (kind === 'local-progress') void refreshAll().catch(backgroundFailure);
+    if (kind === 'local-progress') {
+      // A playback checkpoint does not change catalog, profile or downloads.
+      void activeOwner()
+        .then((owner) => (owner === 'local' ? undefined : syncProgress(owner)))
+        .catch(backgroundFailure);
+    }
   });
   void restoreDownloads().catch(backgroundFailure);
   return () => {
