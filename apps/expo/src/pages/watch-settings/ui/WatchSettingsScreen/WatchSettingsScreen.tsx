@@ -40,7 +40,7 @@ export default function WatchSettingsScreen() {
     '';
   const active = enabled ?? watch?.enabled ?? true;
   return (
-    <Page title="Настройки новых книг">
+    <Page>
       <Field
         label="Название цикла"
         value={display}
