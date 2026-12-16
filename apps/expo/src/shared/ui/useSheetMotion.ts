@@ -7,11 +7,19 @@ interface Options {
   onClose: () => void;
   capture?: boolean;
   dismissDistance?: number;
+  presentation?: 'slide' | 'pop';
 }
 
-export function useSheetMotion({ onClose, capture = false, dismissDistance = 76 }: Options) {
+export function useSheetMotion({
+  onClose,
+  capture = false,
+  dismissDistance = 76,
+  presentation = 'slide',
+}: Options) {
   const { height } = useWindowDimensions();
-  const [offset] = useState(() => new Animated.Value(height));
+  const exitOffset = presentation === 'pop' ? 0 : height;
+  const [offset] = useState(() => new Animated.Value(exitOffset));
+  const [scale] = useState(() => new Animated.Value(presentation === 'pop' ? 0.94 : 1));
   const [fade] = useState(() => new Animated.Value(0));
   const [closing, setClosing] = useState(false);
 
@@ -19,7 +27,13 @@ export function useSheetMotion({ onClose, capture = false, dismissDistance = 76 
     const entrance = Animated.parallel([
       Animated.timing(offset, {
         toValue: 0,
-        duration: 330,
+        duration: presentation === 'pop' ? 0 : 330,
+        easing: Easing.bezier(0.22, 1, 0.36, 1),
+        useNativeDriver: true,
+      }),
+      Animated.timing(scale, {
+        toValue: 1,
+        duration: 290,
         easing: Easing.bezier(0.22, 1, 0.36, 1),
         useNativeDriver: true,
       }),
@@ -31,7 +45,7 @@ export function useSheetMotion({ onClose, capture = false, dismissDistance = 76 
     ]);
     entrance.start();
     return () => entrance.stop();
-  }, [fade, offset]);
+  }, [fade, offset, presentation, scale]);
 
   const restore = useCallback(() => {
     Animated.spring(offset, {
@@ -49,7 +63,7 @@ export function useSheetMotion({ onClose, capture = false, dismissDistance = 76 
       setClosing(true);
       Animated.parallel([
         Animated.timing(offset, {
-          toValue: height,
+          toValue: exitOffset,
           duration: 260,
           easing: Easing.bezier(0.55, 0, 0.8, 0.4),
           useNativeDriver: true,
@@ -59,9 +73,15 @@ export function useSheetMotion({ onClose, capture = false, dismissDistance = 76 
           duration: motion.exit,
           useNativeDriver: true,
         }),
+        Animated.timing(scale, {
+          toValue: presentation === 'pop' ? 0.94 : 1,
+          duration: motion.exit,
+          easing: Easing.bezier(0.55, 0, 0.8, 0.4),
+          useNativeDriver: true,
+        }),
       ]).start(() => (onExited ?? onClose)());
     },
-    [closing, fade, height, offset, onClose],
+    [closing, exitOffset, fade, offset, onClose, presentation, scale],
   );
 
   const pan = useMemo(() => {
@@ -90,5 +110,5 @@ export function useSheetMotion({ onClose, capture = false, dismissDistance = 76 
     }),
   );
 
-  return { offset, backdropOpacity, panHandlers: pan.panHandlers, dismiss };
+  return { offset, scale, backdropOpacity, panHandlers: pan.panHandlers, dismiss };
 }

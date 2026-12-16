@@ -1,12 +1,13 @@
+import { useEffect } from 'react';
 import { spacing, useTheme } from '@/shared/theme';
-import { Animated, Pressable, View } from 'react-native';
+import { Animated, BackHandler, Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
 import { useActiveMediaItem, useIsPlaying, useProgress } from '@rntp/player';
 import { pause, resume, seekBy, seekTo, advance } from '../../model/commands';
 import { readPlan } from '../../model/plan';
 import { useAction } from '@/shared/lib';
-import { IconButton, ScreenHeader, useSheetMotion } from '@/shared/ui';
+import { useSheetMotion } from '@/shared/ui';
 
 import { useStyles } from './styles';
 import { PlayerContent } from '../PlayerContent/PlayerContent';
@@ -21,11 +22,21 @@ export function NowPlaying({ onClose }: Props) {
   const playing = useIsPlaying();
   const progress = useProgress();
   const action = useAction();
-  const { offset, backdropOpacity, panHandlers, dismiss } = useSheetMotion({
+  const { offset, scale, backdropOpacity, panHandlers, dismiss } = useSheetMotion({
     onClose,
     capture: true,
     dismissDistance: 90,
+    presentation: 'pop',
   });
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      dismiss();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [dismiss]);
+
   const plan = useQuery({
     queryKey: ['player-controls', item?.mediaId],
     queryFn: readPlan,
@@ -44,16 +55,21 @@ export function NowPlaying({ onClose }: Props) {
       />
       <Animated.View
         {...panHandlers}
-        style={[styles.sheet, { top: insets.top, transform: [{ translateY: offset }] }]}
+        style={[
+          styles.sheet,
+          { top: insets.top + spacing.lg, transform: [{ translateY: offset }, { scale }] },
+        ]}
       >
         <View pointerEvents="none" style={styles.grabber}>
           <View style={[styles.handle, { backgroundColor: colors.border }]} />
         </View>
-        <ScreenHeader
-          title="Сейчас играет"
-          trailing={<IconButton icon="chevron-down" label="Свернуть" onPress={() => dismiss()} />}
-        />
-        <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.md }}>
+        <View
+          style={{
+            paddingHorizontal: spacing.sm,
+            paddingTop: spacing.xxl,
+            paddingBottom: spacing.lg,
+          }}
+        >
           <PlayerContent
             title={item?.title ?? 'Воспроизведение'}
             artist={item?.artist ?? ''}
