@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Drag down expanded Now Playing without ScrollView conflict
+
+Made the expanded player sheet respond to downward drag gestures when its content is at the top, rather than only when dragging the small grip. ScrollView handles other movements; the modal can still be closed by chevron or backdrop. Static checks and device verification recorded in Expo status 007.
+
 ## 2026-12-16 — Do not hide mini player on pause
 
 Removed stale local dismissal state that hid the mini-player on Pause after a previous swipe. Active media item controls visibility; stop/queue clearing is the only gesture dismissal path. Checks and device verification recorded in Expo status 007.

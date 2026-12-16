@@ -1,5 +1,9 @@
 # 007 — Expo client
 
+## Now Playing drag-down dismissal vs scrolling — 2026-12-16
+
+The expanded Now Playing modal previously allowed swipe-to-dismiss only through its small grip; any downward gesture on the main content was routed to ScrollView. It now captures deliberate downward drags at the top scroll position on the sheet itself using a PanResponder, translates the sheet while dragging, and dismisses on distance/velocity thresholds. When the inner content is scrolled down, its regular scrolling takes priority; horizontal slider gestures are not captured. Short drags spring back. The gesture resets its offset on reopening, and existing tap-outside/chevron closing remains. Static checks completed, interactive simulator verification pending.
+
 ## Keep mini-player visible on pause after a previous dismiss — 2026-12-16
 
 Fixed stale `dismissed` state in the mini-player: a previously swipe-dismissed session left that boolean set even when a new track began playing. On its next pause, the condition `dismissed && !playing` hid the player without a swipe. Removed the redundant local dismissal state; only the presence of the active RNTP media item now determines whether the mini-player row exists, while `playing` only controls the Play/Pause button and swipe eligibility. An intentional swipe still calls `stop`, checkpoints position, and clears the media queue, which makes the mini-player disappear. TypeScript, ESLint, Steiger, Prettier and whitespace checks passed; simulator playback verification pending.
