@@ -26,7 +26,11 @@ export function RootNavigator() {
       <Stack
         screenOptions={{
           header: ({ options, back }) => (
-            <StackHeader title={options.title ?? ''} canGoBack={!!back} />
+            <StackHeader
+              title={options.title ?? ''}
+              canGoBack={!!back}
+              trailing={options.headerRight?.({ tintColor: colors.text, canGoBack: !!back })}
+            />
           ),
           contentStyle: { backgroundColor: colors.canvas },
         }}

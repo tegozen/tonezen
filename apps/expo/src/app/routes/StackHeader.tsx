@@ -1,15 +1,17 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
+import type { ReactNode } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { spacing, sizing, useTheme } from '@/shared/theme';
 
 interface Props {
   title: string;
   canGoBack: boolean;
+  trailing?: ReactNode;
 }
 
-export function StackHeader({ title, canGoBack }: Props) {
+export function StackHeader({ title, canGoBack, trailing }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -46,6 +48,7 @@ export function StackHeader({ title, canGoBack }: Props) {
         >
           {title}
         </Text>
+        {trailing}
       </View>
     </View>
   );
