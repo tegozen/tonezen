@@ -6,7 +6,7 @@ import { useCatalog } from '@/entities/library/index.runtime';
 import { useWatches, saveWatch } from '@/entities/book-watch/index.runtime';
 import { useSession } from '@/shared/auth';
 
-import { Page, Button, Field, useUi } from '@/shared/ui';
+import { Page, Button, Field, Switch, useUi } from '@/shared/ui';
 export default function WatchSettingsScreen() {
   const ui = useUi();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -73,10 +73,15 @@ export default function WatchSettingsScreen() {
           action.clearField('all');
         }}
       />
-      <Button
-        secondary
-        title={active ? 'Проверка включена' : 'Проверка выключена'}
-        onPress={() => setEnabled(!active)}
+      <Switch
+        label="Проверка новых книг"
+        description="Проверять появление новых книг в цикле"
+        value={active}
+        disabled={action.isPending}
+        onValueChange={(value) => {
+          setEnabled(value);
+          setSaved(false);
+        }}
       />
       <Button
         title="Сохранить"

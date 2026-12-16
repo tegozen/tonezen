@@ -1,5 +1,9 @@
 # 007 — Expo client
 
+## Shared switch for Book Watch settings — 2026-12-16
+
+Replaced the faux enabled/disabled button in Book Watch cycle settings with a controlled, themed shared/ui Switch backed by React Native native Switch semantics. Draft enabled state and Save persistence are unchanged; the switch is disabled while saving and clears the stale saved hint on change. Checked other Expo screens for binary button toggles; the notifications permission action is a one-shot request rather than a persistent switch. No Kotlin changes. Static quality checks only; visual/device interaction unverified.
+
 ## Floating field label spacing — 2026-12-16
 
 Reduced only the local Field typography line heights after a Book Watch cycle-title screenshot showed excessive line spacing: input 24→20 and floating label 24→20 (resting), 18→16 (raised). The field remains 48px high and retains its prior padding/label offsets; global typography and Kotlin remain unchanged. Static checks only; visual verification remains pending.

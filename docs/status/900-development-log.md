@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Use shared switch for Book Watch enablement
+
+Added the themed accessible shared/ui Switch and replaced the cycle checking enabled/disabled Button with a controlled toggle. Preserved draft and explicit Save behavior; checked other pages for similar binary buttons. TypeScript, ESLint, Steiger, Prettier and git diff --check passed; runtime not verified.
+
 ## 2026-12-16 — Fix floating field line spacing
 
 Reduced only the Expo Field input and floating-label line heights; kept the previous 48px control height, padding and label positions as requested. No changes to global typography or Kotlin. Verification in Expo status 007.
