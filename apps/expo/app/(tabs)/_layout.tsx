@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { Tabs, BottomTabBar } from 'expo-router/js-tabs';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { MiniPlayer } from '@/features/playback';
+import { useActiveMediaItem } from '@rntp/player';
 
 const icons: Record<string, ComponentProps<typeof Ionicons>['name']> = {
   music: 'musical-notes-outline',
@@ -15,6 +16,7 @@ const icons: Record<string, ComponentProps<typeof Ionicons>['name']> = {
 export default function TabsLayout() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const activeMedia = useActiveMediaItem();
   return (
     <Tabs
       tabBar={(props) => (
@@ -26,17 +28,22 @@ export default function TabsLayout() {
             paddingBottom: Math.max(insets.bottom, spacing.sm),
           }}
         >
-          <View
-            style={{
-              backgroundColor: colors.surface,
-              borderRadius: radius.sheet,
-              borderWidth: 1,
-              borderColor: colors.border,
-              overflow: 'hidden',
-            }}
-          >
+          <View>
             <MiniPlayer />
-            <BottomTabBar {...props} insets={{ ...props.insets, bottom: 0 }} />
+            <View
+              style={{
+                borderWidth: 1,
+                borderTopWidth: activeMedia ? 0 : 1,
+                borderColor: colors.border,
+                borderBottomLeftRadius: radius.sheet,
+                borderBottomRightRadius: radius.sheet,
+                borderTopLeftRadius: activeMedia ? 0 : radius.sheet,
+                borderTopRightRadius: activeMedia ? 0 : radius.sheet,
+                overflow: 'hidden',
+              }}
+            >
+              <BottomTabBar {...props} insets={{ ...props.insets, bottom: 0 }} />
+            </View>
           </View>
         </View>
       )}

@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Move the upper band background with swipe
+
+Removed the static background/border/clipping wrapper behind the swipeable mini-player. Upper band now owns its full surface and top outline; lower tab band stays stationary with adjoining edges and no gap. The tab band rounds its top corners when playback closes. Passed static checks; device interaction unverified.
+
 ## 2026-12-16 — Correct one-island/two-band structure for bottom chrome
 
 Restored one shared rounded/bordered island with upper swipeable mini-player/progress band and lower fixed tab band. Removed independent mini-player card and its external gap; stop removes only upper band. Checks passed; simulator gesture validation pending. Supersedes earlier two-island interpretation.

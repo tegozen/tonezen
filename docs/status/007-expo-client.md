@@ -1,5 +1,9 @@
 # 007 — Expo client
 
+## Bottom island background moves with the swipe band — 2026-12-16
+
+The shared wrapper no longer paints an opaque surface, border or clipping layer behind the player. The upper mini-player owns its background, progress and top/side border and slides **as an entire band**; the lower tab band owns its background and bottom/side border. The two bands touch with matching side borders and no gap, visually forming one two-row island at rest. The tabs gain rounded upper corners when no active media item remains. During an upper-band swipe the uncovered area is the screen canvas, not an immobile dark rectangle; the lower band stays fixed. TypeScript, lint, FSD, Prettier, and whitespace checks passed; no visual device test was performed. Supersedes the previous static-background implementation.
+
 ## Corrected bottom chrome: one island with two swipe-independent rows — 2026-12-16
 
 The approved structure is **ONE** outer rounded, bordered floating island containing TWO internal bands, not two independent cards. The upper band contains mini-player content and its progress indicator and is the only gesture target. The lower band contains tab navigation and never translates. A horizontal swipe while paused animates the upper band sideways within the clipped outer shell; the existing checkpoint-preserving stop then removes that band from layout, leaving the same outer shell around the tab bar. Restored a single parent border/radius with no gap or separate mini-player border. No manual height-collapse animation. TypeScript, ESLint, FSD, Prettier and whitespace checks passed; visual simulator validation remains pending. Earlier entries below describe superseded implementations.

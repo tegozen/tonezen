@@ -49,8 +49,8 @@ export function MiniPlayer() {
           reset();
           return;
         }
-        // Only the upper band slides inside the shared clipped island.
-        // Stop checkpoints progress and removes that band; tabs stay in place.
+        // Move the entire upper strip, including its background and outline.
+        // The layout wrapper is transparent and does not clip the swipe.
         void mutateAsync(stop)
           .then(() => setDismissed(true))
           .catch(reset)
