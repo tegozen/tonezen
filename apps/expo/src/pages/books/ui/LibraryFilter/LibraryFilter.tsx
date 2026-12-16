@@ -7,10 +7,9 @@ interface Props {
   downloaded: boolean;
   recent: boolean;
   onApply: (downloaded: boolean, recent: boolean) => void;
-  onClose: () => void;
 }
 
-export function LibraryFilter({ downloaded, recent, onApply, onClose }: Props) {
+export function LibraryFilter({ downloaded, recent, onApply }: Props) {
   const styles = useStyles();
   const ui = useUi();
   const [localOnly, setLocalOnly] = useState(downloaded);
@@ -36,20 +35,12 @@ export function LibraryFilter({ downloaded, recent, onApply, onClose }: Props) {
         value={byRecent ? 'recent' : 'title'}
         onChange={(value) => setByRecent(value === 'recent')}
       />
-      <Button
-        secondary
-        title="Сбросить"
-        onPress={() => {
-          setLocalOnly(false);
-          setByRecent(false);
-        }}
-      />
       <View style={styles.actions}>
         <View style={styles.action}>
           <Button title="Применить" onPress={() => onApply(localOnly, byRecent)} />
         </View>
         <View style={styles.action}>
-          <Button secondary title="Отмена" onPress={onClose} />
+          <Button secondary title="Сбросить" onPress={() => onApply(false, false)} />
         </View>
       </View>
     </View>

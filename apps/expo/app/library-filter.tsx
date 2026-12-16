@@ -10,7 +10,6 @@ export default function LibraryFilterRoute() {
       <LibraryFilter
         downloaded={params.downloaded === 'true'}
         recent={params.recent === 'true'}
-        onClose={() => router.back()}
         onApply={(downloaded, recent) =>
           router.dismissTo({
             pathname: '/(tabs)/books',
