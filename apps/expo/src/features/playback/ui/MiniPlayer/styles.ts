@@ -8,7 +8,7 @@ const createStyles = ({ colors }: ThemeDefinition) =>
     row: {
       minHeight: 68,
       paddingHorizontal: 12,
-      paddingVertical: 8,
+      paddingVertical: 12,
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,

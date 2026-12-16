@@ -52,8 +52,9 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopWidth: 0,
-          height: 56,
-          paddingTop: 4,
+          height: 64,
+          paddingTop: 8,
+          paddingBottom: 8,
         },
         tabBarLabelStyle: { fontSize: 11, marginTop: 0 },
         tabBarIcon: ({ color, size }) => (

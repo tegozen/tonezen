@@ -1,5 +1,9 @@
 # 007 — Expo client
 
+## Bottom island internal vertical breathing room — 2026-12-16
+
+Increased mini-player row top/bottom padding from 8 to 12 and expanded the tabbar from 56 to 64 high, with 8px vertical padding inside it. The shared floating island outer side and safe-area insets, button sizes and progress divider are unchanged. TypeScript, ESLint, Steiger, Prettier and git diff --check passed; visual simulator validation not performed.
+
 ## Shared floating bottom chrome island — 2026-12-16
 
 The bottom tab navigator now renders MiniPlayer, progress line and tab actions in one rounded, outlined floating panel with 8px side gutters on both themes. The mini player no longer has a separate top border and leaves the common island intact when there is no active item. The tab bar's built-in bottom safe-area padding is disabled only within this custom chrome; the outer wrapper owns bottom safe-area spacing so the island remains above the home indicator and avoids an oversized empty strip inside. The layout remains within the tab navigator so nested Books/Profile screens retain the chrome and parent tab highlight. Text and playback interactions are unchanged. TypeScript, ESLint, Steiger, Prettier and whitespace checks passed; device visual/interaction confirmation remains pending.

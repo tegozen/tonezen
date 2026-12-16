@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Increase floating island internal vertical spacing
+
+Added more top/bottom breathing room inside the mini-player section and tab controls without changing the external island insets or action sizing. TypeScript, ESLint, Steiger, Prettier and whitespace checks passed; visual check not performed.
+
 ## 2026-12-16 — Unify mini player and tab bar in a floating island
 
 Put MiniPlayer and the bottom tab bar inside one rounded card with 8px side margins, a shared theme surface/border and the existing seek progress between sections. Moved iOS bottom safe-area outside the card and removed the mini player’s separate edge. TypeScript, ESLint, FSD, Prettier and git diff --check passed. Visual device check not performed.
