@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   Animated,
   Keyboard,
-  PanResponder,
   Platform,
   Pressable,
   ScrollView,
@@ -11,11 +10,12 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { motion, radius, spacing, useTheme } from '../theme';
+import { radius, spacing, useTheme } from '../theme';
+import { useSheetMotion } from './useSheetMotion';
 
 interface Props {
-  children: ReactNode;
-  footer?: ReactNode;
+  children: ReactNode | ((dismiss: (onExited?: () => void) => void) => ReactNode);
+  footer?: ReactNode | ((dismiss: (onExited?: () => void) => void) => ReactNode);
   variant?: 'sheet' | 'actions';
   scrollable?: boolean;
   keyboardAware?: boolean;
@@ -49,44 +49,22 @@ export function FloatingSheet({
       hide.remove();
     };
   }, [keyboardAware]);
-  const [offset] = useState(() => new Animated.Value(48));
-
-  useEffect(() => {
-    const animation = Animated.timing(offset, {
-      toValue: 0,
-      duration: motion.enter,
-      useNativeDriver: true,
-    });
-    animation.start();
-    return () => animation.stop();
-  }, [offset]);
-
-  const pan = useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponder: (_, gesture) => gesture.dy > 5,
-        onPanResponderMove: (_, gesture) => offset.setValue(Math.max(0, gesture.dy)),
-        onPanResponderRelease: (_, gesture) => {
-          if (gesture.dy > 75 || gesture.vy > 1.2) {
-            onClose();
-          } else {
-            Animated.spring(offset, { toValue: 0, useNativeDriver: true }).start();
-          }
-        },
-        onPanResponderTerminate: () => {
-          Animated.spring(offset, { toValue: 0, useNativeDriver: true }).start();
-        },
-      }),
-    [offset, onClose],
-  );
+  const { offset, backdropOpacity, panHandlers, dismiss } = useSheetMotion({ onClose });
 
   return (
     <View style={StyleSheet.absoluteFill}>
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          StyleSheet.absoluteFill,
+          { backgroundColor: colors.scrim, opacity: backdropOpacity },
+        ]}
+      />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Закрыть панель"
-        onPress={onClose}
-        style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]}
+        onPress={() => dismiss()}
+        style={StyleSheet.absoluteFill}
       />
       <Animated.View
         style={{
@@ -107,7 +85,7 @@ export function FloatingSheet({
       >
         {variant === 'sheet' ? (
           <View
-            {...pan.panHandlers}
+            {...panHandlers}
             accessibilityLabel="Потяните вниз, чтобы закрыть панель"
             style={{ alignItems: 'center', paddingTop: spacing.sm, paddingBottom: spacing.xs }}
           >
@@ -133,8 +111,10 @@ export function FloatingSheet({
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="interactive"
           >
-            {children}
+            {typeof children === 'function' ? children(dismiss) : children}
           </ScrollView>
+        ) : typeof children === 'function' ? (
+          children(dismiss)
         ) : (
           children
         )}
@@ -146,7 +126,7 @@ export function FloatingSheet({
               padding: spacing.md,
             }}
           >
-            {footer}
+            {typeof footer === 'function' ? footer(dismiss) : footer}
           </View>
         ) : null}
       </Animated.View>

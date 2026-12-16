@@ -3,7 +3,8 @@ import type { ThemeDefinition } from '@/shared/theme';
 import { StyleSheet } from 'react-native';
 const createStyles = ({ colors }: ThemeDefinition) =>
   StyleSheet.create({
-    backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.scrim },
+    backdrop: { flex: 1, justifyContent: 'flex-end' },
+    scrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
     sheet: {
       backgroundColor: colors.surface,
       padding: spacing.md,

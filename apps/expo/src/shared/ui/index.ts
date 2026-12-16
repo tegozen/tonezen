@@ -1,5 +1,6 @@
 export { Button } from './Button';
 export { FloatingSheet } from './FloatingSheet';
+export { useSheetMotion } from './useSheetMotion';
 export { SegmentedControl } from './SegmentedControl';
 export { Switch } from './Switch';
 export { Field } from './Field';

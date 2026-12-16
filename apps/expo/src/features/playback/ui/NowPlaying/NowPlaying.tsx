@@ -1,6 +1,6 @@
 import { useTheme } from '@/shared/theme';
-import { useMemo, useState } from 'react';
-import { Animated, PanResponder, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { useState } from 'react';
+import { Animated, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Slider from '@react-native-community/slider';
 import { useQuery } from '@tanstack/react-query';
@@ -8,7 +8,7 @@ import { useActiveMediaItem, useIsPlaying, useProgress } from '@rntp/player';
 import { pause, resume, seekBy, seekTo, advance, setSpeed } from '../../model/commands';
 import { readPlan } from '../../model/plan';
 import { useAction, formatTime } from '@/shared/lib';
-import { IconButton, MediaCover, useUi } from '@/shared/ui';
+import { IconButton, MediaCover, useSheetMotion, useUi } from '@/shared/ui';
 
 import { useStyles } from './styles';
 import { SeekButton } from './SeekButton';
@@ -28,43 +28,30 @@ export function NowPlaying({ onClose }: Props) {
   const compact = windowHeight < 740;
   const coverSize = Math.min(280, Math.max(132, windowHeight * (compact ? 0.22 : 0.29)));
   const contentGap = compact ? 10 : 18;
-  const [dragY] = useState(() => new Animated.Value(0));
-  const pan = useMemo(
-    () =>
-      PanResponder.create({
-        // There is no scrolling content: a deliberate downward drag dismisses the sheet.
-        // Ignore horizontal seeking gestures on the slider.
-        onMoveShouldSetPanResponderCapture: (_, gesture) =>
-          gesture.dy > 12 && gesture.dy > Math.abs(gesture.dx) * 1.3,
-        onPanResponderMove: (_, gesture) => dragY.setValue(Math.max(0, gesture.dy)),
-        onPanResponderRelease: (_, gesture) => {
-          if (gesture.dy > 90 || (gesture.dy > 24 && gesture.vy > 1.1)) {
-            onClose();
-          } else {
-            Animated.spring(dragY, { toValue: 0, useNativeDriver: true }).start();
-          }
-        },
-        onPanResponderTerminate: () => {
-          Animated.spring(dragY, { toValue: 0, useNativeDriver: true }).start();
-        },
-      }),
-    [dragY, onClose],
-  );
+  const { offset, backdropOpacity, panHandlers, dismiss } = useSheetMotion({
+    onClose,
+    capture: true,
+    dismissDistance: 90,
+  });
   const plan = useQuery({
     queryKey: ['player-controls', item?.mediaId],
     queryFn: readPlan,
   });
   return (
     <View style={styles.backdrop}>
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.scrim, { backgroundColor: colors.scrim, opacity: backdropOpacity }]}
+      />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Свернуть плеер"
-        onPress={onClose}
+        onPress={() => dismiss()}
         style={{ flex: 1 }}
       />
       <Animated.View
-        {...pan.panHandlers}
-        style={[styles.sheet, { transform: [{ translateY: dragY }] }]}
+        {...panHandlers}
+        style={[styles.sheet, { transform: [{ translateY: offset }] }]}
       >
         <SafeAreaView edges={['bottom']} style={{ flex: 1, gap: 12 }}>
           <View style={{ alignItems: 'center' }}>
@@ -80,7 +67,7 @@ export function NowPlaying({ onClose }: Props) {
             }}
           >
             <Text style={ui.heading}>Сейчас играет</Text>
-            <IconButton icon="chevron-down" label="Свернуть" onPress={onClose} />
+            <IconButton icon="chevron-down" label="Свернуть" onPress={() => dismiss()} />
           </View>
           <View style={{ flex: 1, justifyContent: 'space-evenly', gap: contentGap }}>
             <MediaCover

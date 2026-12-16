@@ -40,7 +40,7 @@ export default function WatchSettingsScreen() {
     cycle?.title ??
     '';
   const active = enabled ?? watch?.enabled ?? true;
-  const save = () =>
+  const save = (afterSave: () => void) =>
     action.mutate(async () => {
       const bazaQueries = bazaValue
         .split('\n')
@@ -83,7 +83,7 @@ export default function WatchSettingsScreen() {
         enabled: active,
         queries,
       });
-      router.back();
+      afterSave();
     });
 
   return (
@@ -94,7 +94,13 @@ export default function WatchSettingsScreen() {
         onClose={() => {
           if (!action.isPending) router.back();
         }}
-        footer={<Button title="Сохранить" disabled={action.isPending} onPress={save} />}
+        footer={(dismiss) => (
+          <Button
+            title="Сохранить"
+            disabled={action.isPending}
+            onPress={() => save(() => dismiss())}
+          />
+        )}
       >
         <View style={{ padding: spacing.md, gap: spacing.compact }}>
           <Text style={ui.heading}>Отслеживание новинок</Text>

@@ -1,5 +1,9 @@
 # 900 — Development log
 
+## 2026-12-16 — Unify animations for modal-route sheets
+
+Added reusable shared sheet motion: bottom-up eased entrance, animated backdrop, drag-with-finger and spring-back, and downward exit before navigator dismissal. Applied it to FloatingSheet (filter/watch settings and local action menu) and routed Now Playing. Filter Apply/Reset and Watch Save now complete their exit before navigation. Static checks and iOS Metro export passed; device visual gesture verification pending.
+
 ## 2026-12-16 — Route Now Playing through Expo Router
 
 Replaced nested React Native Modal with root `/now-playing` transparent-modal route following library-filter navigation. Removed the ScrollView, used a flex/viewport-adaptive layout, and made swipe/backdrop/chevron dismissal pop the route. TypeScript, ESLint, FSD, Prettier and iOS Metro export passed; tactile swipe not device-tested.

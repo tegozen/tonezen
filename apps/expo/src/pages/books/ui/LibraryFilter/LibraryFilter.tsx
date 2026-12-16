@@ -19,16 +19,20 @@ export function LibraryFilter({ downloaded, recent, onApply, onClose }: Props) {
   return (
     <FloatingSheet
       onClose={onClose}
-      footer={
+      footer={(dismiss) => (
         <View style={styles.actions}>
           <View style={styles.action}>
-            <Button title="Применить" onPress={() => onApply(localOnly, byRecent)} />
+            <Button title="Применить" onPress={() => dismiss(() => onApply(localOnly, byRecent))} />
           </View>
           <View style={styles.action}>
-            <Button secondary title="Сбросить" onPress={() => onApply(false, false)} />
+            <Button
+              secondary
+              title="Сбросить"
+              onPress={() => dismiss(() => onApply(false, false))}
+            />
           </View>
         </View>
-      }
+      )}
     >
       <View style={styles.sheet}>
         <Text style={ui.heading}>Поиск и фильтр</Text>
